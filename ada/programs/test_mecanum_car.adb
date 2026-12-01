@@ -18,6 +18,23 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
+-- Hardware description:
+--
+-- Robot vehicle chassis with 4 DC motors and Mecanum wheels
+-- 4 Cytron MD13s DC motor drivers (A to D) with Grove inputs
+-- Raspberry Pi Model 3 A+ with MikroElektronika Pi 3 Click Shield
+--
+-- Cabling:
+--
+-- PWM Click CH0 to Motor B PWM (Front Right)
+-- PWM Click CH1 to Motor D PWM (Rear Right)
+-- PWM Click CH2 to Motor B DIR (Front Right)
+-- PWM Click CH3 to Motor D DIR (Rear Right)
+-- PWM Click CH4 to Motor A PWM (Front Left)
+-- PWM Click CH5 to Motor C PWM (Rear Left)
+-- PWM Click CH6 to Motor A DIR (Front Left)
+-- PWM Click CH7 to Motor C DIR (Rear Left)
+
 WITH Ada.Text_IO; USE Ada.Text_IO;
 
 WITH ClickBoard.PWM_Click.SimpleIO;
