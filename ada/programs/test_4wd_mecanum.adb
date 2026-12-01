@@ -44,7 +44,7 @@ WITH PCA9685.PWM;
 
 USE TYPE Motor.Velocity;
 
-PROCEDURE test_mecanum_car IS
+PROCEDURE test_4wd_mecanum IS
 
   device : PCA9685.device;
 
@@ -116,4 +116,4 @@ BEGIN
   FrontRight.Put(0.0);
   RearLeft.Put(0.0);
   RearRight.Put(0.0);
-END test_mecanum_car;
+END test_4wd_mecanum;
