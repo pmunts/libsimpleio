@@ -44,9 +44,6 @@ BEGIN
   Put_Line("Raspberry Pi Build HAT Passive Motor Test");
   New_Line;
 
-outp.Put(1.0);
-return;
-
   LOOP
     outp.Put(1.0);
     DELAY 5.0;
