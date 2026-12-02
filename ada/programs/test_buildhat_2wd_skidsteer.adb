@@ -34,7 +34,7 @@ PROCEDURE test_buildhat_2wd_skidsteer IS
   dev   : BuildHAT.Device;
   left  : Motor.Output;
   right : Motor.Output;
-  Tank  : Vehicle.Controller;
+  Car  : Vehicle.Controller;
 
 BEGIN
   New_Line;
@@ -46,24 +46,24 @@ BEGIN
     BuildHAT.PassiveMotor.Clockwise);
   right := BuildHAT.PassiveMotor.Create(dev, BuildHAT.PortD,
     BuildHAT.PassiveMotor.CounterClockwise);
-  Tank  := SkidSteer2WD.Create(left, right);
+  Car  := SkidSteer2WD.Create(left, right);
 
-  Tank.Turn(1.0, 1.0);
-  Tank.Go(1.0, 1.0);
-  Tank.Stop;
-
-  DELAY 1.0;
-
-  Tank.Go(-1.0, 1.0);
-  Tank.Turn(1.0, 1.0);
-  Tank.Go(-1.0, 1.0);
-  Tank.Stop;
+  Car.Turn(1.0, 1.0);
+  Car.Go(1.0, 1.0);
+  Car.Stop;
 
   DELAY 1.0;
 
-  Tank.Turn(1.0, 2.0);
+  Car.Go(-1.0, 1.0);
+  Car.Turn(1.0, 1.0);
+  Car.Go(-1.0, 1.0);
+  Car.Stop;
 
   DELAY 1.0;
 
-  Tank.Turn(-1.0, 2.0);
+  Car.Turn(1.0, 2.0);
+
+  DELAY 1.0;
+
+  Car.Turn(-1.0, 2.0);
 END test_buildhat_2wd_skidsteer;

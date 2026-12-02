@@ -43,7 +43,7 @@ PROCEDURE test_2wd_skidsteer IS
 
   left  : Motor.Output;
   right : Motor.Output;
-  Tank  : Vehicle.Controller;
+  Car  : Vehicle.Controller;
 
 BEGIN
   New_Line;
@@ -52,25 +52,25 @@ BEGIN
 
   left  := MUNTS_0021.Create_Motor_Output(MUNTS_0021.OutputA, 10000);
   right := MUNTS_0021.Create_Motor_Output(MUNTS_0021.OutputB, 10000);
-  Tank  := SkidSteer2WD.Create(left, right);
+  Car  := SkidSteer2WD.Create(left, right);
 
-  Tank.Go(1.0, 1.0);
-  Tank.Turn(1.0, 1.0);
-  Tank.Go(1.0, 1.0);
-  Tank.Stop;
-
-  DELAY 1.0;
-
-  Tank.Go(-1.0, 1.0);
-  Tank.Turn(1.0, 1.0);
-  Tank.Go(-1.0, 1.0);
-  Tank.Stop;
+  Car.Go(1.0, 1.0);
+  Car.Turn(1.0, 1.0);
+  Car.Go(1.0, 1.0);
+  Car.Stop;
 
   DELAY 1.0;
 
-  Tank.Turn(1.0, 2.0);
+  Car.Go(-1.0, 1.0);
+  Car.Turn(1.0, 1.0);
+  Car.Go(-1.0, 1.0);
+  Car.Stop;
 
   DELAY 1.0;
 
-  Tank.Turn(-1.0, 2.0);
+  Car.Turn(1.0, 2.0);
+
+  DELAY 1.0;
+
+  Car.Turn(-1.0, 2.0);
 END test_2wd_skidsteer;
