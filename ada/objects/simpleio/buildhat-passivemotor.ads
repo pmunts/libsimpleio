@@ -22,17 +22,24 @@ WITH Motor;
 
 PACKAGE BuildHAT.PassiveMotor IS
 
+  -- Two motors on opposite sides of a vehicle will turn their wheels in
+  -- different directions unless we correct for it!
+
+  TYPE Rotations IS (Normal, Backwards);
+
   TYPE OutputSubclass IS NEW Motor.OutputInterface WITH PRIVATE;
 
   FUNCTION Create
    (dev      : Device;
     port     : Ports;
+    rotation : Rotations;
     velocity : Motor.Velocity := 0.0) RETURN Motor.Output;
 
   PROCEDURE Initialize
    (Self     : IN OUT OutputSubclass;
     dev      : Device;
     port     : Ports;
+    rotation : Rotations;
     velocity : Motor.Velocity := 0.0);
 
   PROCEDURE Put
@@ -44,6 +51,7 @@ PRIVATE
   TYPE OutputSubclass IS NEW Motor.OutputInterface WITH RECORD
     mydev  : Device;
     myport : Ports;
+    mysign : Motor.Velocity;
   END RECORD;
 
 END BuildHAT.PassiveMotor;

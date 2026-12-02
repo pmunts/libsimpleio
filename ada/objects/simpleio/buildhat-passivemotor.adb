@@ -18,7 +18,13 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
+WITH Motor;
+
+USE TYPE Motor.Velocity;
+
 PACKAGE BODY BuildHAT.PassiveMotor IS
+
+  Signs : CONSTANT ARRAY (Rotations) OF Motor.Velocity := (1.0, -1.0);
 
   FUNCTION ToString(p : Ports) RETURN String IS
 
@@ -38,12 +44,13 @@ PACKAGE BODY BuildHAT.PassiveMotor IS
   FUNCTION Create
    (dev      : Device;
     port     : Ports;
+    rotation : Rotations;
     velocity : Motor.Velocity := 0.0) RETURN Motor.Output IS
 
     outp : OutputSubclass;
 
   BEGIN
-    outp.Initialize(dev, port, velocity);
+    outp.Initialize(dev, port, rotation, velocity);
     RETURN NEW OutputSubclass'(outp);
   END Create;
 
@@ -51,11 +58,14 @@ PACKAGE BODY BuildHAT.PassiveMotor IS
    (Self     : IN OUT OutputSubclass;
     dev      : Device;
     port     : Ports;
+    rotation : Rotations;
     velocity : Motor.Velocity := 0.0) IS
 
   BEGIN
     Self.mydev  := dev;
     Self.myport := port;
+    Self.mysign := Signs(rotation);
+
     Self.mydev.Send("port" & ToString(Self.myport) & " ; port_plimit 1.0" &
       ASCII.CR);
     Self.Put(velocity);
@@ -68,7 +78,7 @@ PACKAGE BODY BuildHAT.PassiveMotor IS
 
   BEGIN
     Self.mydev.Send("port" & ToString(Self.myport) & " ; pwm ; set " &
-      ToString(velocity) & ASCII.CR);
+      ToString(Self.mysign*velocity) & ASCII.CR);
   END Put;
 
 END BuildHAT.PassiveMotor;
