@@ -24,7 +24,7 @@ USE TYPE Motor.Velocity;
 
 PACKAGE BODY BuildHAT.PassiveMotor IS
 
-  Signs : CONSTANT ARRAY (Rotations) OF Motor.Velocity := (1.0, -1.0);
+  Signs : CONSTANT ARRAY (Rotations) OF Motor.Velocity := (-1.0, 1.0);
 
   FUNCTION ToString(p : Ports) RETURN String IS
 
@@ -44,7 +44,7 @@ PACKAGE BODY BuildHAT.PassiveMotor IS
   FUNCTION Create
    (dev      : Device;
     port     : Ports;
-    rotation : Rotations;
+    rotation : Rotations := Clockwise;
     velocity : Motor.Velocity := 0.0) RETURN Motor.Output IS
 
     outp : OutputSubclass;
@@ -58,7 +58,7 @@ PACKAGE BODY BuildHAT.PassiveMotor IS
    (Self     : IN OUT OutputSubclass;
     dev      : Device;
     port     : Ports;
-    rotation : Rotations;
+    rotation : Rotations := Clockwise;
     velocity : Motor.Velocity := 0.0) IS
 
   BEGIN
