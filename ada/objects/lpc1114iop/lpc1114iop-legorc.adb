@@ -97,22 +97,26 @@ PACKAGE BODY LPC1114IOP.LEGORC IS
    (pin       : lpc11xx.pin_id_t;
     channel   : legorc_channel_t;
     motorID   : legorc_motor_t;
+    rotation  : Rotations := Clockwise;
     velocity  : Standard.Motor.Velocity  := 0.0) RETURN Standard.Motor.Output IS
 
     self : MotorOutputClass;
 
   BEGIN
-    self.Initialize(pin, channel, motorID, velocity);
+    self.Initialize(pin, channel, motorID, rotation, velocity);
     RETURN NEW MotorOutputClass'(self);
   END Create;
 
   -- Motor driver output object initializer
+
+  signs : CONSTANT ARRAY (Rotations) OF Motor.Velocity := (1.0, -1.0);
 
   PROCEDURE Initialize
    (self      : OUT MotorOutputClass;
     pin       : lpc11xx.pin_id_t;
     channel   : legorc_channel_t;
     motorID   : legorc_motor_t;
+    rotation  : Rotations := Clockwise;
     velocity  : Standard.Motor.Velocity  := 0.0) IS
 
   BEGIN
@@ -127,6 +131,7 @@ PACKAGE BODY LPC1114IOP.LEGORC IS
     self.pin     := pin;
     self.channel := channel;
     self.motorID := motorID;
+    self.sign    := signs(rotation);
     self.Put(velocity);
   END Initialize;
 
@@ -152,8 +157,8 @@ PACKAGE BODY LPC1114IOP.LEGORC IS
     velocity  : Standard.Motor.Velocity) IS
 
     direction : legorc_direction_t :=
-     (IF velocity < 0.0 THEN DIRECTION_REVERSE ELSE DIRECTION_FORWARD);
-    speed     : Natural := velocity_to_speed(velocity);
+     (IF self.sign*velocity < 0.0 THEN DIRECTION_REVERSE ELSE DIRECTION_FORWARD);
+    speed     : Natural := velocity_to_speed(self.sign*velocity);
     error     : Interfaces.C.int;
 
   BEGIN

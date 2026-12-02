@@ -49,7 +49,10 @@ BEGIN
   -- Create motor driver output object instance
 
   outp := LPC1114IOP.LEGORC.Create(LPC1114IOP.Pins.LPC1114_GPIO7, 1,
-    LPC1114IOP.LEGORC.MotorA);
+    LPC1114IOP.LEGORC.MotorB);
+
+outp.Put(1.0);
+return;
 
   -- Sweep the motor velocity up and down
 

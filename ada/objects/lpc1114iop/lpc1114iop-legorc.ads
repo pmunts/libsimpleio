@@ -37,6 +37,10 @@ PACKAGE LPC1114IOP.LEGORC IS
    (DIRECTION_REVERSE,
     DIRECTION_FORWARD);
 
+  TYPE Rotations IS
+   (Clockwise,
+    CounterClockwise);
+
   TYPE legorc_speed_t IS NEW Natural RANGE 0 .. 255;
 
   TYPE legorc_channel_t IS NEW Natural RANGE 1 .. 4;
@@ -64,6 +68,7 @@ PACKAGE LPC1114IOP.LEGORC IS
    (pin       : lpc11xx.pin_id_t;
     channel   : legorc_channel_t;
     motorID   : legorc_motor_t;
+    rotation  : Rotations := Clockwise;
     velocity  : Standard.Motor.Velocity  := 0.0) RETURN Standard.Motor.Output;
 
   -- Motor driver output object initializer
@@ -73,6 +78,7 @@ PACKAGE LPC1114IOP.LEGORC IS
     pin       : lpc11xx.pin_id_t;
     channel   : legorc_channel_t;
     motorID   : legorc_motor_t;
+    rotation  : Rotations := Clockwise;
     velocity  : Standard.Motor.Velocity  := 0.0);
 
   -- Motor driver output object put method
@@ -86,5 +92,6 @@ PRIVATE
     pin     : lpc11xx.pin_id_t;
     channel : legorc_channel_t;
     motorID : legorc_motor_t;
+    sign    : Motor.Velocity;
   END RECORD;
 END LPC1114IOP.LEGORC;
