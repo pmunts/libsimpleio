@@ -1,6 +1,6 @@
 -- Motor services for continuous rotation servos
 
--- Copyright (C)2017-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2017-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -27,8 +27,9 @@ PACKAGE Motor.Servo IS
   TYPE OutputSubclass IS NEW Motor.OutputInterface WITH PRIVATE;
 
   FUNCTION Create
-   (output : NOT NULL Standard.Servo.Output;
-    velo   : Velocity := 0.0) RETURN Motor.Output;
+   (output      : NOT NULL Standard.Servo.Output;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output;
 
   PROCEDURE Put
    (Self : IN OUT OutputSubclass;
@@ -38,6 +39,7 @@ PRIVATE
 
   TYPE OutputSubclass IS NEW Motor.OutputInterface WITH RECORD
     output : Standard.Servo.Output;
+    scale  : Velocity;
   END RECORD;
 
 END Motor.Servo;

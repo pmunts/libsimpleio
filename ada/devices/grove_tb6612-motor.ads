@@ -1,6 +1,6 @@
 -- Grove I2C Motor Driver TB6612 DC Motor Services
 
--- Copyright (C)2021-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2021-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -37,17 +37,19 @@ PACKAGE Grove_TB6612.Motor IS
   -- Grove TB6612 DC motor output output constructor
 
   FUNCTION Create
-   (dev  : NOT NULL Device;
-    chan : Channels;
-    V    : Standard.Motor.Velocity := 0.0) RETURN Standard.Motor.Output;
+   (dev         : NOT NULL Device;
+    chan        : Channels;
+    V           : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0) RETURN Standard.Motor.Output;
 
   -- Grove TB6612 DC motor output initializer
 
   PROCEDURE Initialize
-   (Self : IN OUT OutputClass;
-    dev  : NOT NULL Device;
-    chan : Channels;
-    V    : Standard.Motor.Velocity := 0.0);
+   (Self        : IN OUT OutputClass;
+    dev         : NOT NULL Device;
+    chan        : Channels;
+    V           : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0);
 
   -- Motor interface methods
 
@@ -58,8 +60,9 @@ PACKAGE Grove_TB6612.Motor IS
 PRIVATE
 
   TYPE OutputClass IS NEW Standard.Motor.OutputInterface WITH RECORD
-    dev  : Device;
-    chan : Channels;
+    dev   : Device;
+    chan  : Channels;
+    scale : Standard.Motor.Velocity;
   END RECORD;
 
 END Grove_TB6612.Motor;

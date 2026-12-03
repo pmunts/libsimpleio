@@ -1,4 +1,4 @@
--- Copyright (C)2025, Philip Munts dba Munts Technologies.
+-- Copyright (C)2025-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -24,8 +24,6 @@ USE TYPE Motor.Velocity;
 
 PACKAGE BODY BuildHAT.PassiveMotor IS
 
-  Signs : CONSTANT ARRAY (Rotations) OF Motor.Velocity := (-1.0, 1.0);
-
   FUNCTION ToString(p : Ports) RETURN String IS
 
   BEGIN
@@ -42,43 +40,43 @@ PACKAGE BODY BuildHAT.PassiveMotor IS
   END ToString;
 
   FUNCTION Create
-   (dev      : Device;
-    port     : Ports;
-    rotation : Rotations := Clockwise;
-    velocity : Motor.Velocity := 0.0) RETURN Motor.Output IS
+   (dev         : Device;
+    port        : Ports;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) RETURN Motor.Output IS
 
     outp : OutputSubclass;
 
   BEGIN
-    outp.Initialize(dev, port, rotation, velocity);
+    outp.Initialize(dev, port, velo, scalefactor);
     RETURN NEW OutputSubclass'(outp);
   END Create;
 
   PROCEDURE Initialize
-   (Self     : IN OUT OutputSubclass;
-    dev      : Device;
-    port     : Ports;
-    rotation : Rotations := Clockwise;
-    velocity : Motor.Velocity := 0.0) IS
+   (Self        : IN OUT OutputSubclass;
+    dev         : Device;
+    port        : Ports;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) IS
 
   BEGIN
-    Self.mydev  := dev;
-    Self.myport := port;
-    Self.mysign := Signs(rotation);
+    Self.mydev   := dev;
+    Self.myport  := port;
+    Self.myscale := scalefactor;
 
     Self.mydev.Send("port" & ToString(Self.myport) & " ; port_plimit 1.0" &
       ASCII.CR);
-    Self.Put(velocity);
+    Self.Put(velo);
   END Initialize;
 
   PROCEDURE Put
-   (Self     : IN OUT OutputSubclass;
-    velocity : Motor.Velocity) IS
+   (Self : IN OUT OutputSubclass;
+    velo : Motor.Velocity) IS
 
 
   BEGIN
     Self.mydev.Send("port" & ToString(Self.myport) & " ; pwm ; set " &
-      ToString(Self.mysign*velocity) & ASCII.CR);
+      ToString(velo*Self.myscale) & ASCII.CR);
   END Put;
 
 END BuildHAT.PassiveMotor;

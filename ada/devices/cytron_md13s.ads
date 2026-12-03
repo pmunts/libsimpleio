@@ -37,27 +37,30 @@ PACKAGE Cytron_MD13S IS
   -- Create motor driver instance
 
   FUNCTION Create
-   (pwmout    : NOT NULL PWM.Output;
-    enablepin : NOT NULL GPIO.Pin;
-    velo      : Motor.Velocity := 0.0;
-    enabled   : Boolean := True) RETURN Device;
+   (pwmout      : NOT NULL PWM.Output;
+    enablepin   : NOT NULL GPIO.Pin;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0;
+    enabled     : Boolean        := True) RETURN Device;
 
   -- Create motor driver instance
 
   FUNCTION Create
-   (pwmout    : NOT NULL PWM.Output;
-    enablepin : NOT NULL GPIO.Pin;
-    velo      : Motor.Velocity := 0.0;
-    enabled   : Boolean := True) RETURN Motor.Output;
+   (pwmout      : NOT NULL PWM.Output;
+    enablepin   : NOT NULL GPIO.Pin;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0;
+    enabled     : Boolean        := True) RETURN Motor.Output;
 
   -- Initialize motor driver instance
 
   PROCEDURE Initialize
-   (Self      : IN OUT DeviceClass;
-    pwmout    : NOT NULL PWM.Output;
-    enablepin : NOT NULL GPIO.Pin;
-    velo      : Motor.Velocity := 0.0;
-    enabled   : Boolean := True);
+   (Self        : IN OUT DeviceClass;
+    pwmout      : NOT NULL PWM.Output;
+    enablepin   : NOT NULL GPIO.Pin;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0;
+    enabled     : Boolean        := True);
 
   -- Destroy an instance
 
@@ -84,9 +87,10 @@ PRIVATE
   PROCEDURE CheckDestroyed(Self : DeviceClass);
 
   TYPE DeviceClass IS NEW Motor.OutputInterface WITH RECORD
-    outp   : Motor.Output := NULL;
-    enable : GPIO.Pin     := NULL;
+    outp   : Motor.Output   := NULL;
+    enable : GPIO.Pin       := NULL;
+    scale  : Motor.Velocity := 1.0;
   END RECORD;
 
-  Destroyed : CONSTANT DeviceClass := DeviceClass'(NULL, NULL);
+  Destroyed : CONSTANT DeviceClass := DeviceClass'(NULL, NULL, 0.0);
 END Cytron_MD13S;

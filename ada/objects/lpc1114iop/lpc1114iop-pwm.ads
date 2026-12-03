@@ -98,19 +98,21 @@ PACKAGE LPC1114IOP.PWM IS
   -- Motor driver output object constructor
 
   FUNCTION Create
-   (pwmpin    : lpc11xx.pin_id_t;
-    dirpin    : lpc11xx.pin_id_t;
-    frequency : pwm_frequency_t;
-    velocity  : Standard.Motor.Velocity  := 0.0) RETURN Standard.Motor.Output;
+   (pwmpin      : lpc11xx.pin_id_t;
+    dirpin      : lpc11xx.pin_id_t;
+    frequency   : pwm_frequency_t;
+    velocity    : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0) RETURN Standard.Motor.Output;
 
   -- Motor driver output object initializer
 
   PROCEDURE Initialize
-   (self      : OUT MotorOutputClass1;
-    pwmpin    : lpc11xx.pin_id_t;
-    dirpin    : lpc11xx.pin_id_t;
-    frequency : pwm_frequency_t;
-    velocity  : Standard.Motor.Velocity  := 0.0);
+   (self        : OUT MotorOutputClass1;
+    pwmpin      : lpc11xx.pin_id_t;
+    dirpin      : lpc11xx.pin_id_t;
+    frequency   : pwm_frequency_t;
+    velocity    : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0);
 
   -- Motor driver output object put method
 
@@ -132,5 +134,6 @@ PRIVATE
   TYPE MotorOutputClass1 IS NEW Standard.Motor.OutputInterface WITH RECORD
     dirpin : lpc11xx.pin_id_t;
     pwmpin : lpc11xx.pin_id_t;
+    scale  : Standard.Motor.Velocity;
   END RECORD;
 END LPC1114IOP.PWM;

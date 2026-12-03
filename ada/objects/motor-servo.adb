@@ -1,6 +1,6 @@
 -- Motor services for continuous rotation servos
 
--- Copyright (C)2017-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2017-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -23,12 +23,13 @@
 PACKAGE BODY Motor.Servo IS
 
   FUNCTION Create
-   (output : NOT NULL Standard.Servo.Output;
-    velo   : Velocity := 0.0) RETURN Motor.Output IS
+   (output      : NOT NULL Standard.Servo.Output;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output IS
 
   BEGIN
-    output.Put(Standard.Servo.Position(velo));
-    RETURN NEW OutputSubclass'(output => output);
+    output.Put(Standard.Servo.Position(velo*scalefactor));
+    RETURN NEW OutputSubclass'(output, scalefactor);
   END Create;
 
   PROCEDURE Put
@@ -36,7 +37,7 @@ PACKAGE BODY Motor.Servo IS
     velo : Velocity) IS
 
   BEGIN
-    Self.output.Put(Standard.Servo.Position(velo));
+    Self.output.Put(Standard.Servo.Position(velo*Self.scale));
   END Put;
 
 END Motor.Servo;

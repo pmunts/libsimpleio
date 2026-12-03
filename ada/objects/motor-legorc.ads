@@ -1,7 +1,7 @@
 -- Motor services for LEGO Power Functions Remote Control motors, using
 -- "Single Output Mode".
 
--- Copyright (C)2019-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2019-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -54,10 +54,11 @@ PACKAGE Motor.LEGORC IS
   -- Constructors
 
   FUNCTION Create
-   (ired : NOT NULL Standard.LEGORC.Output;
-    chan : Standard.LEGORC.Channel;
-    mot  : MotorID;
-    velo : Velocity := 0.0) RETURN Motor.Output;
+   (ired        : NOT NULL Standard.LEGORC.Output;
+    chan        : Standard.LEGORC.Channel;
+    mot         : MotorID;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output;
 
   -- Methods
 
@@ -68,9 +69,10 @@ PACKAGE Motor.LEGORC IS
 PRIVATE
 
   TYPE OutputSubclass IS NEW Motor.OutputInterface WITH RECORD
-    ired : Standard.LEGORC.Output;
-    chan : Standard.LEGORC.Channel;
-    mot  : MotorID;
+    ired  : Standard.LEGORC.Output;
+    chan  : Standard.LEGORC.Channel;
+    mot   : MotorID;
+    scale : Velocity;
   END RECORD;
 
 END Motor.LEGORC;

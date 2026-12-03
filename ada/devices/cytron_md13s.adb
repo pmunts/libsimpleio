@@ -1,7 +1,7 @@
 -- Cytron MD13S (https://www.cytron.io/p-13amp-6v-30v-dc-motor-driver)
 -- Locked Antiphase Motor Driver Support
 
--- Copyright (C)2021-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2021-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -25,47 +25,51 @@ WITH GPIO;
 WITH Motor.PWM;
 
 USE TYPE GPIO.Pin;
+USE TYPE Motor.Velocity;
 
 PACKAGE BODY Cytron_MD13S IS
 
   -- Create motor driver instance
 
   FUNCTION Create
-   (pwmout    : NOT NULL PWM.Output;
-    enablepin : NOT NULL GPIO.Pin;
-    velo      : Motor.Velocity := 0.0;
-    enabled   : Boolean := True) RETURN Device IS
+   (pwmout      : NOT NULL PWM.Output;
+    enablepin   : NOT NULL GPIO.Pin;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0;
+    enabled     : Boolean        := True) RETURN Device IS
 
     Self : DeviceClass;
 
   BEGIN
-    Self.Initialize(pwmout, enablepin, velo, enabled);
+    Self.Initialize(pwmout, enablepin, velo, scalefactor, enabled);
     RETURN NEW DeviceClass'(Self);
   END Create;
 
   -- Create motor driver instance
 
   FUNCTION Create
-   (pwmout    : NOT NULL PWM.Output;
-    enablepin : NOT NULL GPIO.Pin;
-    velo      : Motor.Velocity := 0.0;
-    enabled   : Boolean := True) RETURN Motor.Output IS
+   (pwmout      : NOT NULL PWM.Output;
+    enablepin   : NOT NULL GPIO.Pin;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0;
+    enabled     : Boolean        := True) RETURN Motor.Output IS
 
     Self : DeviceClass;
 
   BEGIN
-    Self.Initialize(pwmout, enablepin, velo, enabled);
+    Self.Initialize(pwmout, enablepin, velo, scalefactor, enabled);
     RETURN NEW DeviceClass'(Self);
   END Create;
 
   -- Initialize motor driver instance
 
   PROCEDURE Initialize
-   (Self      : IN OUT DeviceClass;
-    pwmout    : NOT NULL PWM.Output;
-    enablepin : NOT NULL GPIO.Pin;
-    velo      : Motor.Velocity := 0.0;
-    enabled   : Boolean := True) IS
+   (Self        : IN OUT DeviceClass;
+    pwmout      : NOT NULL PWM.Output;
+    enablepin   : NOT NULL GPIO.Pin;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0;
+    enabled     : Boolean        := True) IS
 
   BEGIN
     Self.Destroy;
@@ -87,6 +91,7 @@ PACKAGE BODY Cytron_MD13S IS
 
     Self.outp   := NULL;
     Self.enable := NULL;
+    Self.scale  := 0.0;
   END Destroy;
 
   -- Check whether instance has been destroyed
@@ -107,7 +112,7 @@ PACKAGE BODY Cytron_MD13S IS
 
   BEGIN
     Self.CheckDestroyed;
-    Self.outp.Put(velo);
+    Self.outp.Put(velo*Self.scale);
   END Put;
 
   -- Motor enable method

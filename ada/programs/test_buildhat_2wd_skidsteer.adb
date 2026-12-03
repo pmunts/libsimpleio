@@ -42,11 +42,9 @@ BEGIN
   New_Line;
 
   dev   := BuildHAT.Create;
-  left  := BuildHAT.PassiveMotor.Create(dev, BuildHAT.PortC,
-    BuildHAT.PassiveMotor.Clockwise);
-  right := BuildHAT.PassiveMotor.Create(dev, BuildHAT.PortD,
-    BuildHAT.PassiveMotor.CounterClockwise);
-  car  := SkidSteer2WD.Create(left, right);
+  left  := BuildHAT.PassiveMotor.Create(dev, BuildHAT.PortC, scalefactor => 1.0);
+  right := BuildHAT.PassiveMotor.Create(dev, BuildHAT.PortD, scalefactor => -1.0);
+  car   := SkidSteer2WD.Create(left, right);
 
   car.Go(1.0, 1.0);
   car.Turn(1.0, 1.0);

@@ -1,4 +1,4 @@
--- Copyright (C)2025, Philip Munts dba Munts Technologies.
+-- Copyright (C)2025-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -22,36 +22,31 @@ WITH Motor;
 
 PACKAGE BuildHAT.PassiveMotor IS
 
-  -- Two motors on opposite sides of a vehicle will turn their wheels in
-  -- different directions unless we correct for it!
-
-  TYPE Rotations IS (Clockwise, CounterClockwise);
-
   TYPE OutputSubclass IS NEW Motor.OutputInterface WITH PRIVATE;
 
   FUNCTION Create
-   (dev      : Device;
-    port     : Ports;
-    rotation : Rotations := Clockwise;
-    velocity : Motor.Velocity := 0.0) RETURN Motor.Output;
+   (dev         : Device;
+    port        : Ports;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) RETURN Motor.Output;
 
   PROCEDURE Initialize
-   (Self     : IN OUT OutputSubclass;
-    dev      : Device;
-    port     : Ports;
-    rotation : Rotations := Clockwise;
-    velocity : Motor.Velocity := 0.0);
+   (Self        : IN OUT OutputSubclass;
+    dev         : Device;
+    port        : Ports;
+    velo        : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0);
 
   PROCEDURE Put
-   (Self     : IN OUT OutputSubclass;
-    velocity : Motor.Velocity);
+   (Self : IN OUT OutputSubclass;
+    velo : Motor.Velocity);
 
 PRIVATE
 
   TYPE OutputSubclass IS NEW Motor.OutputInterface WITH RECORD
-    mydev  : Device;
-    myport : Ports;
-    mysign : Motor.Velocity;
+    mydev   : Device;
+    myport  : Ports;
+    myscale : Motor.Velocity;
   END RECORD;
 
 END BuildHAT.PassiveMotor;

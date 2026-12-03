@@ -29,9 +29,11 @@ WITH libspiagent;
 WITH lpc11xx;
 WITH LPC1114IOP.GPIO;
 WITH LPC1114IOP.Pins; USE LPC1114IOP.Pins;
+WITH Motor;
 
 USE TYPE Interfaces.C.int;
 USE TYPE lpc11xx.pin_id_t;
+USE TYPE Motor.Velocity;
 
 PACKAGE BODY LPC1114IOP.PWM IS
 
@@ -205,26 +207,28 @@ PACKAGE BODY LPC1114IOP.PWM IS
   -- Motor driver output object constructor
 
   FUNCTION Create
-   (pwmpin    : lpc11xx.pin_id_t;
-    dirpin    : lpc11xx.pin_id_t;
-    frequency : pwm_frequency_t;
-    velocity  : Standard.Motor.Velocity  := 0.0) RETURN Standard.Motor.Output IS
+   (pwmpin      : lpc11xx.pin_id_t;
+    dirpin      : lpc11xx.pin_id_t;
+    frequency   : pwm_frequency_t;
+    velocity    : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0) RETURN Standard.Motor.Output IS
 
     self : MotorOutputClass1;
 
   BEGIN
-    self.Initialize(pwmpin, dirpin, frequency, velocity);
+    self.Initialize(pwmpin, dirpin, frequency, velocity, scalefactor);
     RETURN NEW MotorOutputClass1'(self);
   END Create;
 
   -- Motor driver output object initializer
 
   PROCEDURE Initialize
-   (self      : OUT MotorOutputClass1;
-    pwmpin    : lpc11xx.pin_id_t;
-    dirpin    : lpc11xx.pin_id_t;
-    frequency : pwm_frequency_t;
-    velocity  : Standard.Motor.Velocity  := 0.0) IS
+   (self        : OUT MotorOutputClass1;
+    pwmpin      : lpc11xx.pin_id_t;
+    dirpin      : lpc11xx.pin_id_t;
+    frequency   : pwm_frequency_t;
+    velocity    : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0) IS
 
     error : Interfaces.C.int;
 
@@ -244,23 +248,29 @@ PACKAGE BODY LPC1114IOP.PWM IS
     libspiagent.spiagent_pwm_set_frequency(To_Unsigned(frequency), error);
 
     IF error /= 0 THEN
-      RAISE LPC1114IOP.Error WITH "spiagent_pwm_set_frequency() failed, error" & error'Image;
+      RAISE LPC1114IOP.Error WITH "spiagent_pwm_set_frequency() failed, error" &
+        error'Image;
     END IF;
 
-    libspiagent.spiagent_motor_configure(To_Unsigned(pwmpin), To_Unsigned(dirpin), error);
+    libspiagent.spiagent_motor_configure(To_Unsigned(pwmpin),
+      To_Unsigned(dirpin), error);
 
     IF error /= 0 THEN
-      RAISE LPC1114IOP.Error WITH "spiagent_motor_configure() failed, error" & error'Image;
+      RAISE LPC1114IOP.Error WITH "spiagent_motor_configure() failed, error" &
+        error'Image;
     END IF;
 
-    libspiagent.spiagent_motor_put(To_Unsigned(pwmpin), To_Unsigned(dirpin), To_Float(velocity), error);
+    libspiagent.spiagent_motor_put(To_Unsigned(pwmpin), To_Unsigned(dirpin),
+      To_Float(velocity*scalefactor), error);
 
     IF error /= 0 THEN
-      RAISE LPC1114IOP.Error WITH "spiagent_motor_put() failed, error" & error'Image;
+      RAISE LPC1114IOP.Error WITH "spiagent_motor_put() failed, error" &
+        error'Image;
     END IF;
 
     self.dirpin := dirpin;
     self.pwmpin := pwmpin;
+    self.scale  := scalefactor;
   END Initialize;
 
   -- Motor driver output object put method
@@ -272,11 +282,12 @@ PACKAGE BODY LPC1114IOP.PWM IS
     error : Interfaces.C.int;
 
   BEGIN
-    libspiagent.spiagent_motor_put(To_Unsigned(self.pwmpin), To_Unsigned(self.dirpin),
-      To_Float(velocity), error);
+    libspiagent.spiagent_motor_put(To_Unsigned(self.pwmpin),
+      To_Unsigned(self.dirpin), To_Float(velocity*self.scale), error);
 
     IF error /= 0 THEN
-      RAISE LPC1114IOP.Error WITH "spiagent_motor_put() failed, error" & error'Image;
+      RAISE LPC1114IOP.Error WITH "spiagent_motor_put() failed, error" &
+        error'Image;
     END IF;
   END Put;
 

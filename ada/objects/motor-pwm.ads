@@ -1,6 +1,6 @@
 -- Motor services using PWM and GPIO outputs
 
--- Copyright (C)2017-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2017-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -31,9 +31,10 @@ PACKAGE Motor.PWM IS
   TYPE OutputSubclass1 IS NEW Motor.OutputInterface WITH PRIVATE;
 
   FUNCTION Create
-   (pwmout : NOT NULL Standard.PWM.Output;
-    dirout : NOT NULL GPIO.Pin;
-    velo   : Velocity := 0.0) RETURN Motor.Output;
+   (pwmout      : NOT NULL Standard.PWM.Output;
+    dirout      : NOT NULL GPIO.Pin;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output;
 
   PROCEDURE Put
    (Self : IN OUT OutputSubclass1;
@@ -45,9 +46,10 @@ PACKAGE Motor.PWM IS
   TYPE OutputSubclass2 IS NEW Motor.OutputInterface WITH PRIVATE;
 
   FUNCTION Create
-   (cwout  : NOT NULL Standard.PWM.Output;
-    ccwout : NOT NULL Standard.PWM.Output;
-    velo   : Velocity := 0.0) RETURN Motor.Output;
+   (cwout       : NOT NULL Standard.PWM.Output;
+    ccwout      : NOT NULL Standard.PWM.Output;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output;
 
   PROCEDURE Put
    (Self : IN OUT OutputSubclass2;
@@ -59,8 +61,9 @@ PACKAGE Motor.PWM IS
   TYPE OutputSubclass3 IS NEW Motor.OutputInterface WITH PRIVATE;
 
   FUNCTION Create
-   (pwmout : NOT NULL Standard.PWM.Output;
-    velo : Velocity := 0.0) RETURN Motor.Output;
+   (pwmout      : NOT NULL Standard.PWM.Output;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output;
 
   PROCEDURE Put
    (Self : IN OUT OutputSubclass3;
@@ -71,15 +74,18 @@ PRIVATE
   TYPE OutputSubclass1 IS NEW Motor.OutputInterface WITH RECORD
     pwmout : Standard.PWM.Output;
     dirout : GPIO.Pin;
+    scale  : Velocity;
   END RECORD;
 
   TYPE OutputSubclass2 IS NEW Motor.OutputInterface WITH RECORD
     cwout  : Standard.PWM.Output;
     ccwout : Standard.PWM.Output;
+    scale  : Velocity;
   END RECORD;
 
   TYPE OutputSubclass3 IS NEW Motor.OutputInterface WITH RECORD
     pwmout : Standard.PWM.Output;
+    scale  : Velocity;
   END RECORD;
 
 END Motor.PWM;

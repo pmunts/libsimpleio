@@ -1,6 +1,6 @@
 -- Motor services using PWM and GPIO outputs
 
--- Copyright (C)2017-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2017-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -22,18 +22,25 @@
 
 PACKAGE BODY Motor.PWM IS
 
+  FUNCTION ToDuty(velo : Motor.Velocity) RETURN Standard.PWM.DutyCycle IS
+
+  BEGIN
+    RETURN Standard.PWM.DutyCycle(abs 100.0*Float(velo));
+  END ToDuty;
+
   -- Type 1 motor outputs: Consisting of one PWM output for speed and one
   -- GPIO output for direction control
 
   FUNCTION Create
-   (pwmout : NOT NULL Standard.PWM.Output;
-    dirout : NOT NULL GPIO.Pin;
-    velo   : Velocity := 0.0) RETURN Motor.Output IS
+   (pwmout      : NOT NULL Standard.PWM.Output;
+    dirout      : NOT NULL GPIO.Pin;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output IS
 
     dev : Motor.Output;
 
   BEGIN
-    dev := NEW OutputSubclass1'(pwmout, dirout);
+    dev := NEW OutputSubclass1'(pwmout, dirout, scalefactor);
     dev.Put(velo);
     RETURN dev;
   END Create;
@@ -43,29 +50,23 @@ PACKAGE BODY Motor.PWM IS
     velo : Velocity) IS
 
   BEGIN
-    IF velo >= 0.0 THEN
-      -- Forward
-      Self.dirout.Put(True);
-      Self.pwmout.Put(Standard.PWM.DutyCycle(100.0*velo));
-    ELSE
-      -- Reverse
-      Self.dirout.Put(False);
-      Self.pwmout.Put(Standard.PWM.DutyCycle(-100.0*velo));
-    END IF;
+    Self.dirout.Put((IF velo*Self.scale >= 0.0 THEN True ELSE False));
+    Self.pwmout.Put(ToDuty(velo*Self.scale));
   END Put;
 
   -- Type 2 motor outputs: Consisting of CW (clockwise) and CCW
   -- (counterclockwise) PWM outputs
 
   FUNCTION Create
-   (cwout  : NOT NULL Standard.PWM.Output;
-    ccwout : NOT NULL Standard.PWM.Output;
-    velo   : Velocity := 0.0) RETURN Motor.Output IS
+   (cwout       : NOT NULL Standard.PWM.Output;
+    ccwout      : NOT NULL Standard.PWM.Output;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output IS
 
     dev : Motor.Output;
 
   BEGIN
-    dev := NEW OutputSubclass2'(cwout, ccwout);
+    dev := NEW OutputSubclass2'(cwout, ccwout, scalefactor);
     dev.Put(velo);
     RETURN dev;
   END Create;
@@ -75,14 +76,14 @@ PACKAGE BODY Motor.PWM IS
     velo : Velocity) IS
 
   BEGIN
-    IF velo >= 0.0 THEN
+    IF velo*Self.scale >= 0.0 THEN
       -- Forward
-      Self.ccwout.Put(Standard.PWM.DutyCycle(0.0));
-      Self.cwout.Put(Standard.PWM.DutyCycle(100.0*velo));
+      Self.ccwout.Put(Standard.PWM.MinimumDutyCycle);
+      Self.cwout.Put(ToDuty(velo*Self.scale));
     ELSE
       -- Reverse
-      Self.cwout.Put(Standard.PWM.DutyCycle(0.0));
-      Self.ccwout.Put(Standard.PWM.DutyCycle(-100.0*velo));
+      Self.cwout.Put(Standard.PWM.MinimumDutyCycle);
+      Self.ccwout.Put(ToDuty(velo*Self.scale));
     END IF;
   END Put;
 
@@ -90,13 +91,14 @@ PACKAGE BODY Motor.PWM IS
   -- antiphase motor driver
 
   FUNCTION Create
-   (pwmout : NOT NULL Standard.PWM.Output;
-    velo : Velocity := 0.0) RETURN Motor.Output IS
+   (pwmout      : NOT NULL Standard.PWM.Output;
+    velo        : Velocity := 0.0;
+    scalefactor : Velocity := 1.0) RETURN Motor.Output IS
 
     dev : Motor.Output;
 
   BEGIN
-    dev := NEW OutputSubclass3'(pwmout => pwmout);
+    dev := NEW OutputSubclass3'(pwmout, scalefactor);
     dev.Put(velo);
     RETURN dev;
   END Create;
@@ -106,7 +108,7 @@ PACKAGE BODY Motor.PWM IS
     velo : Velocity) IS
 
   BEGIN
-    Self.pwmout.Put(Standard.PWM.Dutycycle(50.0 + 50.0*velo));
+    Self.pwmout.Put(Standard.PWM.Dutycycle(50.0 + 50.0*Float(velo*Self.scale)));
   END Put;
 
 END Motor.PWM;

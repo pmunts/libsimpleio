@@ -1,6 +1,6 @@
 -- Grove I2C Motor Driver TB6612 DC Motor Services
 
--- Copyright (C)2021-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2021-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -31,29 +31,32 @@ PACKAGE BODY Grove_TB6612.Motor IS
   -- Grove TB6612 DC motor output output constructor
 
   FUNCTION Create
-   (dev  : NOT NULL Device;
-    chan : Channels;
-    V    : Standard.Motor.Velocity := 0.0) RETURN Standard.Motor.Output IS
+   (dev         : NOT NULL Device;
+    chan        : Channels;
+    V           : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0) RETURN Standard.Motor.Output IS
 
     Self : OutputClass;
 
   BEGIN
-    Self.Initialize(dev, chan, V);
+    Self.Initialize(dev, chan, V, scalefactor);
     RETURN NEW OutputClass'(Self);
   END Create;
 
   -- Grove TB6612 DC motor output initializer
 
   PROCEDURE Initialize
-   (Self : IN OUT OutputClass;
-    dev  : NOT NULL Device;
-    chan : Channels;
-    V    : Standard.Motor.Velocity := 0.0) IS
+   (Self        : IN OUT OutputClass;
+    dev         : NOT NULL Device;
+    chan        : Channels;
+    V           : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0) IS
 
   BEGIN
     dev.Enable;
-    Self.dev  := dev;
-    Self.chan := chan;
+    Self.dev   := dev;
+    Self.chan  := chan;
+    Self.scale := scalefactor;
     Self.Put(V);
   END Initialize;
 
@@ -68,19 +71,19 @@ PACKAGE BODY Grove_TB6612.Motor IS
 
 
   BEGIN
-    IF V > 0.0 THEN
+    IF V*Self.scale > 0.0 THEN
       -- Positive velocity/forward/clockwise
 
       run(0)  := CMD_MOTOR_CW;
       run(1)  := I2C.Byte(Channels'Pos(Self.chan));
-      run(2)  := I2C.Byte(255.0*Float(V));
+      run(2)  := I2C.Byte(255.0*Float(abs V*Self.scale));
       Self.dev.Command(run);
-    ELSIF V < 0.0 THEN
+    ELSIF V*Self.scale < 0.0 THEN
       -- Negative velocity/reverse/counterclockwise
 
       run(0)  := CMD_MOTOR_CCW;
       run(1)  := I2C.Byte(Channels'Pos(Self.chan));
-      run(2)  := I2C.Byte(255.0*Float(-V));
+      run(2)  := I2C.Byte(255.0*Float(abs V*Self.scale));
       Self.dev.Command(run);
     ELSE
       -- Zero velocity/stop
