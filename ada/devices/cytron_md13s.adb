@@ -76,8 +76,10 @@ PACKAGE BODY Cytron_MD13S IS
 
     Self.outp   := Motor.PWM.Create(pwmout);
     Self.enable := enablepin;
+    Self.scale  := scalefactor;
+
     Self.enable.Put(enabled);
-    Self.outp.Put(velo);
+    Self.outp.Put(velo*Self.scale);
   END Initialize;
 
   -- Destroy an instance
