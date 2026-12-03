@@ -18,7 +18,9 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
-WITH Ada.Calendar;
+WITH Ada.Text_IO;
+
+WITH Ada.Real_Time;
 WITH Ada.Directories;
 WITH Ada.Exceptions;
 
@@ -30,10 +32,12 @@ WITH libSerial;
 WITH Logging.libsimpleio;
 WITH RaspberryPi;
 
-USE TYPE Ada.Calendar.Time;
+USE TYPE Ada.Real_Time.Time;
 USE TYPE Ada.Directories.File_Size;
 
 PACKAGE BODY BuildHAT.Firmware IS
+
+  DebugFlag : Boolean := False;
 
   TYPE Checksum IS MOD 2**32;
 
@@ -105,13 +109,15 @@ PACKAGE BODY BuildHAT.Firmware IS
                              Polarity => GPIO.libsimpleio.ActiveLow);
 
     Boot0Out : GPIO.Pin := GPIO.libsimpleio.Create(RaspberryPi.GPIO22,
-                             GPIO.Output, True,
+                             GPIO.Output, False,
                              Polarity => GPIO.libsimpleio.ActiveLow);
 
   BEGIN
+    Boot0Out.Put(True);
     ResetOut.Put(True);
     DELAY 0.01;
     ResetOut.Put(False);
+    Boot0Out.Put(False);
     DELAY 0.50;
   END Reset;
 
@@ -162,8 +168,8 @@ PACKAGE BODY BuildHAT.Firmware IS
   buf     : String(s'Range) := (OTHERS => ASCII.NUL);
   c       : Character;
   success : Boolean;
-  Tstart  : CONSTANT Ada.Calendar.Time := Ada.Calendar.Clock;
-  Tlate   : CONSTANT Ada.Calendar.Time := Tstart + timeout;
+  Tstart  : CONSTANT Ada.Real_Time.Time := Ada.Real_Time.Clock;
+  Tlate   : CONSTANT Ada.Real_Time.Time := Tstart + Ada.Real_Time.To_Time_Span(timeout);
 
   BEGIN
     WHILE buf /= s LOOP
@@ -171,8 +177,8 @@ PACKAGE BODY BuildHAT.Firmware IS
         SerialRead(fd, c, success);
         EXIT WHEN Success;
 
-        IF Ada.Calendar.Clock > Tlate THEN
-          RAISE Error WITH "Serial port timeout expired";
+        IF Ada.Real_Time.Clock > Tlate THEN
+          RAISE Error WITH "Serial port timeout expired while waiting for " & s;
         END IF;
       END LOOP;
 
@@ -181,6 +187,10 @@ PACKAGE BODY BuildHAT.Firmware IS
       END LOOP;
 
       buf(buf'Last) := c;
+
+      IF DebugFlag THEN
+        Ada.Text_IO.Put(Ada.Text_IO.Standard_Error, c);
+      END IF;
     END LOOP;
   END WaitForString;
 
@@ -315,6 +325,7 @@ PACKAGE BODY BuildHAT.Firmware IS
       Send(serialfd, ASCII.ETX);
       WaitForString(serialfd, "BHBL> ");
       Send(serialfd, "reboot" & ASCII.CR);
+      WaitForString(serialfd, "verifed OK", 5.0);
       WaitForString(serialfd, "Rebooting...", 5.0);
     END;
 
