@@ -94,30 +94,28 @@ PACKAGE BODY LPC1114IOP.LEGORC IS
   -- Motor driver output object constructor
 
   FUNCTION Create
-   (pin       : lpc11xx.pin_id_t;
-    channel   : legorc_channel_t;
-    motorID   : legorc_motor_t;
-    rotation  : Rotations := Clockwise;
-    velocity  : Standard.Motor.Velocity  := 0.0) RETURN Standard.Motor.Output IS
+   (pin         : lpc11xx.pin_id_t;
+    channel     : legorc_channel_t;
+    motorID     : legorc_motor_t;
+    velocity    : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0) RETURN Standard.Motor.Output IS
 
     self : MotorOutputClass;
 
   BEGIN
-    self.Initialize(pin, channel, motorID, rotation, velocity);
+    self.Initialize(pin, channel, motorID, velocity, scalefactor);
     RETURN NEW MotorOutputClass'(self);
   END Create;
 
   -- Motor driver output object initializer
 
-  signs : CONSTANT ARRAY (Rotations) OF Motor.Velocity := (1.0, -1.0);
-
   PROCEDURE Initialize
-   (self      : OUT MotorOutputClass;
-    pin       : lpc11xx.pin_id_t;
-    channel   : legorc_channel_t;
-    motorID   : legorc_motor_t;
-    rotation  : Rotations := Clockwise;
-    velocity  : Standard.Motor.Velocity  := 0.0) IS
+   (self        : OUT MotorOutputClass;
+    pin         : lpc11xx.pin_id_t;
+    channel     : legorc_channel_t;
+    motorID     : legorc_motor_t;
+    velocity    : Standard.Motor.Velocity := 0.0;
+    scalefactor : Standard.Motor.Velocity := 1.0) IS
 
   BEGIN
     IF NOT LPC1114IOP.GPIO.IsGPIO(pin) THEN
@@ -131,7 +129,8 @@ PACKAGE BODY LPC1114IOP.LEGORC IS
     self.pin     := pin;
     self.channel := channel;
     self.motorID := motorID;
-    self.sign    := signs(rotation);
+    self.scale   := scalefactor;
+
     self.Put(velocity);
   END Initialize;
 
@@ -157,8 +156,8 @@ PACKAGE BODY LPC1114IOP.LEGORC IS
     velocity  : Standard.Motor.Velocity) IS
 
     direction : legorc_direction_t :=
-     (IF self.sign*velocity < 0.0 THEN DIRECTION_REVERSE ELSE DIRECTION_FORWARD);
-    speed     : Natural := velocity_to_speed(self.sign*velocity);
+     (IF velocity*self.scale < 0.0 THEN DIRECTION_REVERSE ELSE DIRECTION_FORWARD);
+    speed     : Natural := velocity_to_speed(velocity*self.scale);
     error     : Interfaces.C.int;
 
   BEGIN
