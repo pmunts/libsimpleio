@@ -22,16 +22,18 @@
 
 WITH Ada.Text_IO; USE Ada.Text_IO;
 
+WITH LEGORC;
 WITH LPC1114IOP.LEGORC;
 WITH LPC1114IOP.Pins;
 WITH LPC1114IOP.Transport;
-WITH Motor;
+WITH Motor.LEGORC;
+
+USE TYPE Motor.LEGORC.MotorSpeed;
 
 PROCEDURE test_lpc1114iop_legorc_motor IS
 
-  VELOCITIES : CONSTANT Integer := 8;
-
-  outp : Motor.Output;
+  IRED   : LEGORC.Output;
+  motors : ARRAY (Motor.LEGORC.MotorID) OF Motor.Output;
 
 BEGIN
   New_Line;
@@ -42,33 +44,33 @@ BEGIN
 
   LPC1114IOP.Transport.Open("localhost");
 
-  -- Initialize an IRED driver output
+  -- Initialize the IRED driver output
 
-  LPC1114IOP.LEGORC.Initialize(LPC1114IOP.Pins.LPC1114_GPIO7);
+  IRED := LPC1114IOP.LEGORC.Create(LPC1114IOP.Pins.LPC1114_GPIO7);
 
   -- Create motor driver output object instance
 
-  outp := LPC1114IOP.LEGORC.Create(LPC1114IOP.Pins.LPC1114_GPIO7, 1,
-    LPC1114IOP.LEGORC.MotorB);
-
-outp.Put(1.0);
-return;
+  FOR M IN Motor.LEGORC.MotorID LOOP
+    motors(M) := Motor.LEGORC.Create(IRED, 1, M);
+  END LOOP;
 
   -- Sweep the motor velocity up and down
 
-  FOR v IN Integer RANGE 1 .. VELOCITIES - 1 LOOP
-    outp.Put(Motor.Velocity(Float(v)/Float(VELOCITIES)));
-    DELAY 1.0;
-  END LOOP;
+  FOR M OF motors LOOP
+    FOR s IN Motor.LEGORC.MotorSpeed RANGE 1 .. 7 LOOP
+      M.put(Motor.LEGORC.To_Velocity(s));
+      DELAY 1.0;
+    END LOOP;
 
-  FOR v IN REVERSE Integer RANGE -VELOCITIES + 1 .. VELOCITIES - 2 LOOP
-    outp.Put(Motor.Velocity(Float(v)/Float(VELOCITIES)));
-    DELAY 1.0;
-  END LOOP;
+    FOR s IN REVERSE Motor.LEGORC.MotorSpeed RANGE -7 .. 6 LOOP
+      M.put(Motor.LEGORC.To_Velocity(s));
+      DELAY 1.0;
+    END LOOP;
 
-  FOR v IN Integer RANGE -VELOCITIES + 2 .. 0 LOOP
-    outp.Put(Motor.Velocity(Float(v)/Float(VELOCITIES)));
-    DELAY 1.0;
+    FOR s IN Motor.LEGORC.MotorSpeed RANGE -6 .. 0 LOOP
+      M.put(Motor.LEGORC.To_Velocity(s));
+      DELAY 1.0;
+    END LOOP;
   END LOOP;
 
   -- Deinitialize the SPI Agent Firmware transport library
