@@ -1,4 +1,4 @@
--- LPC1114 I/O Processor LEGO Power Functions Remote Control Test
+-- LPC1114 I/O Processor LEGO Power Functions Remote Control Motor Test
 
 -- Copyright (C)2019-2026, Philip Munts dba Munts Technologies.
 --
@@ -24,7 +24,7 @@ WITH Ada.Text_IO; USE Ada.Text_IO;
 
 WITH LEGORC;
 WITH Motor.LEGORC;
-WITH RemoteIO.Client.UDP;
+WITH RemoteIO.Client.hidapi;
 WITH RemoteIO.LPC1114.LEGORC;
 
 USE type Motor.LEGORC.MotorSpeed;
@@ -38,10 +38,10 @@ PROCEDURE test_lpc1114iop_legorc_motor IS
 
 BEGIN
   New_Line;
-  Put_Line("LPC1114 I/O Processor LEGO Power Functions Remote Control Test");
+  Put_Line("LPC1114 I/O Processor LEGO Power Functions Remote Control Motor Test");
   New_Line;
 
-  remdev := RemoteIO.Client.UDP.Create("beersheba.munts.net");
+  remdev := RemoteIO.Client.hidapi.Create;
   absdev := RemoteIO.LPC1114.Abstract_Device.Create(remdev, 0);
   IRED   := RemoteIO.LPC1114.LEGORC.Create(absdev, RemoteIO.LPC1114.LPC1114_GPIO7);
 
@@ -69,6 +69,5 @@ BEGIN
       DELAY 1.0;
     END LOOP;
   END LOOP;
-
 
 END test_lpc1114iop_legorc_motor;
