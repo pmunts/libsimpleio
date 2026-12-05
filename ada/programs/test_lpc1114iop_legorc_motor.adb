@@ -48,7 +48,7 @@ BEGIN
 
   IRED := LPC1114IOP.LEGORC.Create(LPC1114IOP.Pins.LPC1114_GPIO7);
 
-  -- Create motor driver output object instance
+  -- Create motor driver output object instances
 
   FOR M IN Motor.LEGORC.MotorID LOOP
     motors(M) := Motor.LEGORC.Create(IRED, 1, M);
