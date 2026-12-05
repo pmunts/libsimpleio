@@ -42,7 +42,7 @@ PACKAGE BODY Motor.LEGORC IS
 
   PROCEDURE Put
    (Self : IN OUT OutputSubclass;
-    velo : Motor.Velocity) IS
+    velo : Velocity) IS
 
     dir : Standard.LEGORC.Direction;
     dat : Standard.LEGORC.Data;
@@ -50,13 +50,21 @@ PACKAGE BODY Motor.LEGORC IS
   BEGIN
     IF velo*Self.scale >= 0.0 THEN
       dir := Standard.LEGORC.Forward;
-      dat := Standard.LEGORC.Data(abs Self.scale*7.0*velo);
+      dat := Standard.LEGORC.Data(abs (7.0*Float(velo*Self.scale)));
     ELSE
       dir := Standard.LEGORC.Backward;
-      dat := Standard.LEGORC.Data(abs Self.scale*7.0*velo);
+      dat := Standard.LEGORC.Data(abs (7.0*Float(velo*Self.scale)));
     END IF;
 
     Self.ired.Put(Self.chan, Standard.LEGORC.Command(Self.mot), dat, dir);
   END Put;
+
+  -- Conversion functions
+
+  FUNCTION To_Velocity(speed : MotorSpeed) RETURN Velocity IS
+
+  BEGIN
+    RETURN Velocity(Float(speed)/7.0);
+  END To_Velocity;
 
 END Motor.LEGORC;

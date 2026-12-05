@@ -28,26 +28,7 @@ PACKAGE Motor.LEGORC IS
   TYPE MotorID IS NEW Standard.LEGORC.Command
     RANGE Standard.LEGORC.MotorA .. Standard.LEGORC.MotorB;
 
-  TYPE Speed IS NEW Integer RANGE -7 .. 7;
-
-  -- Map the discrete motor speeds to corresponding velocity values
-
-  SpeedToVelocity : CONSTANT ARRAY (Speed) OF Velocity :=
-   (-1.0,
-    -0.8929,
-    -0.7500,
-    -0.6071,
-    -0.4643,
-    -0.3214,
-    -0.1786,
-    0.0,
-    0.1786,
-    0.3214,
-    0.4643,
-    0.6071,
-    0.7500,
-    0.8929,
-    1.0);
+  TYPE MotorSpeed IS NEW Integer RANGE -7 .. 7;
 
   TYPE OutputSubclass IS NEW Motor.OutputInterface WITH PRIVATE;
 
@@ -65,6 +46,10 @@ PACKAGE Motor.LEGORC IS
   PROCEDURE Put
    (Self : IN OUT OutputSubclass;
     velo : Velocity);
+
+  -- Conversion functions
+
+  FUNCTION To_Velocity(speed : MotorSpeed) RETURN Velocity;
 
 PRIVATE
 
