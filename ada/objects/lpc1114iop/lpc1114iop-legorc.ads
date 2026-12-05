@@ -21,73 +21,39 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
+-- https://www.lego.com/themes/power-functions
+-- http://storage.technicbricks.com/Media/2010/TBs_20100304_1/LEGO%20Power%20Functions%20RC%20v120.pdf
+
+WITH LEGORC;
 WITH lpc11xx;
-WITH Motor;
 
 PACKAGE LPC1114IOP.LEGORC IS
 
-  TYPE legorc_motor_t IS
-   (ALLSTOP,
-    MOTORA,
-    MOTORB,
-    COMBODIRECT,
-    COMBOPWM);
+  -- LEGO® Power Functions Remote Control IRED output type
 
-  TYPE legorc_direction_t IS
-   (DIRECTION_REVERSE,
-    DIRECTION_FORWARD);
+  TYPE OutputClass IS NEW Standard.LEGORC.OutputInterface WITH PRIVATE;
 
-  TYPE legorc_speed_t IS NEW Natural RANGE 0 .. 255;
+  -- LEGO® Power Functions Remote Control IRED output object constructor
 
-  TYPE legorc_channel_t IS NEW Natural RANGE 1 .. 4;
+  FUNCTION Create(pin : lpc11xx.pin_id_t) RETURN Standard.LEGORC.Output;
 
-  -- Initialize an IRED output driver
+  -- LEGO® Power Functions Remote Control IRED output object initializer
 
-  PROCEDURE Initialize(pin : lpc11xx.pin_id_t);
+  PROCEDURE Initialize(self : OUT OutputClass; pin : lpc11xx.pin_id_t);
 
-  -- Transmit a LEGO® Power Functions Remote Control command
-
-  PROCEDURE Transmit
-   (pin       : lpc11xx.pin_id_t;
-    channel   : legorc_channel_t;
-    motorID   : legorc_motor_t;
-    direction : legorc_direction_t;
-    speed     : legorc_speed_t);
-
-  -- Motor driver output type
-
-  TYPE MotorOutputClass IS NEW Motor.OutputInterface WITH PRIVATE;
-
-  -- Motor driver output object constructor
-
-  FUNCTION Create
-   (pin         : lpc11xx.pin_id_t;
-    channel     : legorc_channel_t;
-    motorID     : legorc_motor_t;
-    velocity    : Standard.Motor.Velocity := 0.0;
-    scalefactor : Standard.Motor.Velocity := 1.0) RETURN Standard.Motor.Output;
-
-  -- Motor driver output object initializer
-
-  PROCEDURE Initialize
-   (self        : OUT MotorOutputClass;
-    pin         : lpc11xx.pin_id_t;
-    channel     : legorc_channel_t;
-    motorID     : legorc_motor_t;
-    velocity    : Standard.Motor.Velocity := 0.0;
-    scalefactor : Standard.Motor.Velocity := 1.0);
-
-  -- Motor driver output object put method
+  -- LEGO® Power Functions Remote Control IRED output method
 
   PROCEDURE Put
-   (self      : IN OUT MotorOutputClass;
-    velocity  : Standard.Motor.Velocity);
+   (self : OutputClass;
+    chan : Standard.LEGORC.Channel;
+    cmd  : Standard.LEGORC.Command;
+    dat  : Standard.LEGORC.Data;
+    dir  : Standard.LEGORC.Direction);
 
 PRIVATE
-  TYPE MotorOutputClass IS NEW Motor.OutputInterface WITH RECORD
-    pin     : lpc11xx.pin_id_t;
-    channel : legorc_channel_t;
-    motorID : legorc_motor_t;
-    scale   : Motor.Velocity;
+
+  TYPE OutputClass IS NEW Standard.LEGORC.OutputInterface WITH RECORD
+    mypin : lpc11xx.pin_id_t;
   END RECORD;
+
 END LPC1114IOP.LEGORC;
