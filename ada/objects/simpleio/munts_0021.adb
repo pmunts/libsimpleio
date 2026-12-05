@@ -41,9 +41,10 @@ PACKAGE BODY MUNTS_0021 IS
    (RaspberryPi.PWM1, RaspberryPi.PWM0);
 
   FUNCTION Create_Motor_Output
-   (channel   : OutputChannels;
-    frequency : Positive;
-    velocity  : Motor.Velocity := 0.0) RETURN Motor.Output IS
+   (channel     : OutputChannels;
+    frequency   : Positive;
+    velocity    : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) RETURN Motor.Output IS
 
     dirout : GPIO.Pin;
     pwmout : PWM.Output;
@@ -51,7 +52,7 @@ PACKAGE BODY MUNTS_0021 IS
   BEGIN
     dirout := GPIO.libsimpleio.Create(dirpins(channel), GPIO.Output);
     pwmout := PWM.libsimpleio.Create(pwmpins(channel), frequency);
-    RETURN Motor.PWM.Create(pwmout, dirout, velocity);
+    RETURN Motor.PWM.Create(pwmout, dirout, velocity, scalefactor);
   END Create_Motor_Output;
 
 END MUNTS_0021;

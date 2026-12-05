@@ -29,8 +29,9 @@ PACKAGE MUNTS_0021 IS
   TYPE OutputChannels IS (OutputA, OutputB);
 
   FUNCTION Create_Motor_Output
-   (channel   : OutputChannels;
-    frequency : Positive;
-    velocity  : Motor.Velocity := 0.0) RETURN Motor.Output;
+   (channel     : OutputChannels;
+    frequency   : Positive;
+    velocity    : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) RETURN Motor.Output;
 
 END MUNTS_0021;

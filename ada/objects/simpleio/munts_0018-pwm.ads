@@ -27,20 +27,22 @@ WITH Servo;
 PACKAGE MUNTS_0018.PWM IS
 
   FUNCTION Create_PWM_Output
-   (connector : ConnectorID;
-    frequency : Positive;
-    dutycycle : Standard.PWM.DutyCycle := Standard.PWM.MinimumDutyCycle)
+   (connector   : ConnectorID;
+    frequency   : Positive;
+    dutycycle   : Standard.PWM.DutyCycle := Standard.PWM.MinimumDutyCycle)
     RETURN Standard.PWM.Output;
 
   FUNCTION Create_Motor_Output
-   (connector : ConnectorID;
-    frequency : Positive;
-    velocity  : Motor.Velocity := 0.0) RETURN Motor.Output;
+   (connector   : ConnectorID;
+    frequency   : Positive;
+    velocity    : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) RETURN Motor.Output;
 
   FUNCTION Create_MD13S_Output
-   (connector : ConnectorID;
-    frequency : Positive;
-    velocity  : Motor.Velocity := 0.0) RETURN Motor.Output;
+   (connector   : ConnectorID;
+    frequency   : Positive;
+    velocity    : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) RETURN Motor.Output;
 
   FUNCTION Create_Servo_Output
    (connector : ConnectorID;
