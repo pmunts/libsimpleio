@@ -1,6 +1,6 @@
 -- LPC1114 I/O Processor LEGO Power Functions Remote Control Test
 
--- Copyright (C)2019-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2019-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -24,12 +24,12 @@ WITH Ada.Text_IO; USE Ada.Text_IO;
 
 WITH LEGORC;
 WITH Motor.LEGORC;
-WITH RemoteIO.Client.hidapi;
+WITH RemoteIO.Client.UDP;
 WITH RemoteIO.LPC1114.LEGORC;
 
-USE type Motor.LEGORC.Speed;
+USE type Motor.LEGORC.MotorSpeed;
 
-PROCEDURE test_lpc1114_legorc IS
+PROCEDURE test_lpc1114iop_legorc_motor IS
 
   remdev : RemoteIO.Client.Device;
   absdev : RemoteIO.LPC1114.Abstract_Device.Device;
@@ -41,31 +41,34 @@ BEGIN
   Put_Line("LPC1114 I/O Processor LEGO Power Functions Remote Control Test");
   New_Line;
 
-  remdev := RemoteIO.Client.hidapi.Create;
+  remdev := RemoteIO.Client.UDP.Create("beersheba.munts.net");
   absdev := RemoteIO.LPC1114.Abstract_Device.Create(remdev, 0);
-  ired   := RemoteIO.LPC1114.LEGORC.Create(absdev, RemoteIO.LPC1114.LPC1114_GPIO0);
+  IRED   := RemoteIO.LPC1114.LEGORC.Create(absdev, RemoteIO.LPC1114.LPC1114_GPIO0);
 
-  motors :=
-   (Motor.LEGORC.Create(ired, 1, Motor.LEGORC.MotorA),
-    Motor.LEGORC.Create(ired, 1, Motor.LEGORC.MotorB));
+  -- Create motor driver output object instances
 
-  LOOP
-    FOR M OF motors LOOP
-      FOR s IN Motor.LEGORC.Speed RANGE 1 .. 7 LOOP
-        M.put(Motor.LEGORC.SpeedToVelocity(s));
-        DELAY 1.0;
-      END LOOP;
+  FOR M IN Motor.LEGORC.MotorID LOOP
+    motors(M) := Motor.LEGORC.Create(IRED, 1, M);
+  END LOOP;
 
-      FOR s IN REVERSE Motor.LEGORC.Speed RANGE -7 .. 6 LOOP
-        M.put(Motor.LEGORC.SpeedToVelocity(s));
-        DELAY 1.0;
-      END LOOP;
+  -- Sweep the motor velocity up and down
 
-      FOR s IN Motor.LEGORC.Speed RANGE -6 .. 0 LOOP
-        M.put(Motor.LEGORC.SpeedToVelocity(s));
-        DELAY 1.0;
-      END LOOP;
+  FOR M OF motors LOOP
+    FOR s IN Motor.LEGORC.MotorSpeed RANGE 1 .. 7 LOOP
+      M.put(Motor.LEGORC.To_Velocity(s));
+      DELAY 1.0;
+    END LOOP;
+
+    FOR s IN REVERSE Motor.LEGORC.MotorSpeed RANGE -7 .. 6 LOOP
+      M.put(Motor.LEGORC.To_Velocity(s));
+      DELAY 1.0;
+    END LOOP;
+
+    FOR s IN Motor.LEGORC.MotorSpeed RANGE -6 .. 0 LOOP
+      M.put(Motor.LEGORC.To_Velocity(s));
+      DELAY 1.0;
     END LOOP;
   END LOOP;
 
-END test_lpc1114_legorc;
+
+END test_lpc1114iop_legorc_motor;
