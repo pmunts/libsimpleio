@@ -1,6 +1,6 @@
 -- LPC1114 I/O Processor Musical Scale Test
 
--- Copyright (C)2019-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2019-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -28,7 +28,7 @@ WITH RemoteIO.LPC1114.Timers;
 
 USE TYPE Interfaces.Unsigned_32;
 
-PROCEDURE test_lpc1114_music IS
+PROCEDURE test_lpc1114iop_music IS
 
   octaves : CONSTANT Natural := 9;
 
@@ -70,4 +70,4 @@ BEGIN
   END LOOP;
 
   CT32B1.Reset;
-END test_lpc1114_music;
+END test_lpc1114iop_music;
