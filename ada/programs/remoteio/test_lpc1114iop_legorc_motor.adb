@@ -43,7 +43,7 @@ BEGIN
 
   remdev := RemoteIO.Client.UDP.Create("beersheba.munts.net");
   absdev := RemoteIO.LPC1114.Abstract_Device.Create(remdev, 0);
-  IRED   := RemoteIO.LPC1114.LEGORC.Create(absdev, RemoteIO.LPC1114.LPC1114_GPIO0);
+  IRED   := RemoteIO.LPC1114.LEGORC.Create(absdev, RemoteIO.LPC1114.LPC1114_GPIO7);
 
   -- Create motor driver output object instances
 
