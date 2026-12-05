@@ -73,7 +73,6 @@ PACKAGE BODY BuildHAT.PassiveMotor IS
    (Self : IN OUT OutputSubclass;
     velo : Motor.Velocity) IS
 
-
   BEGIN
     Self.mydev.Send("port" & ToString(Self.myport) & " ; pwm ; set " &
       ToString(velo*Self.myscale) & ASCII.CR);
