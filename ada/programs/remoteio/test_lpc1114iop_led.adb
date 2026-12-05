@@ -1,6 +1,6 @@
 -- LPC1114 I/O Processor LED Test
 
--- Copyright (C)2019-2023, Philip Munts dba Munts Technologies.
+-- Copyright (C)2019-2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
 -- modification, are permitted provided that the following conditions are met:
@@ -26,7 +26,7 @@ WITH GPIO;
 WITH RemoteIO.Client.hidapi;
 WITH RemoteIO.LPC1114.GPIO;
 
-PROCEDURE test_lpc1114_led IS
+PROCEDURE test_lpc1114iop_led IS
 
   remdev : RemoteIO.Client.Device;
   absdev : RemoteIO.LPC1114.Abstract_Device.Device;
@@ -46,4 +46,4 @@ BEGIN
     LED.Put(NOT LED.Get);
     DELAY 0.5;
   END LOOP;
-END test_lpc1114_led;
+END test_lpc1114iop_led;
