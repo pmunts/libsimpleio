@@ -29,11 +29,11 @@ PACKAGE Servo.PWM IS
   -- Servo output object constructor
 
   FUNCTION Create
-   (pwmout   : NOT NULL Standard.PWM.Output;
-    position : Servo.Position := NeutralPosition;
-    minwidth : Duration := 1.0E-3;
-    maxwidth : Duration := 2.0E-3)
-    RETURN Output;
+   (pwmout      : NOT NULL Standard.PWM.Output;
+    position    : Servo.Position := NeutralPosition;
+    scalefactor : Servo.Position := 1.0;
+    minwidth    : Duration := 1.0E-3;
+    maxwidth    : Duration := 2.0E-3) RETURN Output;
 
   -- Servo output write method
 
@@ -47,6 +47,7 @@ PRIVATE
     pwmout   : Standard.PWM.Output;
     swing    : Duration;
     midpoint : Duration;
+    scale    : Servo.Position;
   END RECORD;
 
 END Servo.PWM;

@@ -73,23 +73,25 @@ PACKAGE LPC1114IOP.PWM IS
   -- Servo output object constructor
 
   FUNCTION Create
-   (pwmpin    : lpc11xx.pin_id_t;
-    frequency : servo_frequency_t := 50;
-    position  : Standard.Servo.Position := 0.0) RETURN Standard.Servo.Output;
+   (pwmpin      : lpc11xx.pin_id_t;
+    frequency   : servo_frequency_t := 50;
+    position    : Servo.Position    := 0.0;
+    scalefactor : Servo.Position    := 1.0) RETURN Servo.Output;
 
   -- Servo output object initializer
 
   PROCEDURE Initialize
-   (self      : OUT ServoOutputClass;
-    pwmpin    : lpc11xx.pin_id_t;
-    frequency : servo_frequency_t := 50;
-    position  : Standard.Servo.Position := 0.0);
+   (self        : OUT ServoOutputClass;
+    pwmpin      : lpc11xx.pin_id_t;
+    frequency   : servo_frequency_t := 50;
+    position    : Servo.Position    := 0.0;
+    scalefactor : Servo.Position    := 1.0);
 
   -- Servo output object put method
 
   PROCEDURE Put
    (self      : IN OUT ServoOutputClass;
-    position  : Standard.Servo.Position);
+    position  : Servo.Position);
 
   -- Motor driver output type
 
@@ -101,8 +103,8 @@ PACKAGE LPC1114IOP.PWM IS
    (pwmpin      : lpc11xx.pin_id_t;
     dirpin      : lpc11xx.pin_id_t;
     frequency   : pwm_frequency_t;
-    velocity    : Standard.Motor.Velocity := 0.0;
-    scalefactor : Standard.Motor.Velocity := 1.0) RETURN Standard.Motor.Output;
+    velocity    : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) RETURN Motor.Output;
 
   -- Motor driver output object initializer
 
@@ -111,14 +113,14 @@ PACKAGE LPC1114IOP.PWM IS
     pwmpin      : lpc11xx.pin_id_t;
     dirpin      : lpc11xx.pin_id_t;
     frequency   : pwm_frequency_t;
-    velocity    : Standard.Motor.Velocity := 0.0;
-    scalefactor : Standard.Motor.Velocity := 1.0);
+    velocity    : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0);
 
   -- Motor driver output object put method
 
   PROCEDURE Put
    (self      : IN OUT MotorOutputClass1;
-    velocity  : Standard.Motor.Velocity);
+    velocity  : Motor.Velocity);
 
 PRIVATE
   TYPE PWMOutputClass IS NEW Standard.PWM.OutputInterface WITH RECORD
@@ -126,14 +128,15 @@ PRIVATE
     freq   : pwm_frequency_t;
   END RECORD;
 
-  TYPE ServoOutputClass IS NEW Standard.Servo.OutputInterface WITH RECORD
+  TYPE ServoOutputClass IS NEW Servo.OutputInterface WITH RECORD
     pwmpin : lpc11xx.pin_id_t;
     freq   : servo_frequency_t;
+    scale  : Servo.Position;
   END RECORD;
 
-  TYPE MotorOutputClass1 IS NEW Standard.Motor.OutputInterface WITH RECORD
+  TYPE MotorOutputClass1 IS NEW Motor.OutputInterface WITH RECORD
     dirpin : lpc11xx.pin_id_t;
     pwmpin : lpc11xx.pin_id_t;
-    scale  : Standard.Motor.Velocity;
+    scale  : Motor.Velocity;
   END RECORD;
 END LPC1114IOP.PWM;

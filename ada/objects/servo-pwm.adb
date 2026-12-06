@@ -23,11 +23,11 @@ PACKAGE BODY Servo.PWM IS
   -- Servo output object constructor
 
   FUNCTION Create
-   (pwmout   : NOT NULL Standard.PWM.Output;
-    position : Servo.Position := NeutralPosition;
-    minwidth : Duration := 1.0E-3;
-    maxwidth : Duration := 2.0E-3)
-    RETURN Output IS
+   (pwmout      : NOT NULL Standard.PWM.Output;
+    position    : Servo.Position := NeutralPosition;
+    scalefactor : Servo.Position := 1.0;
+    minwidth    : Duration := 1.0E-3;
+    maxwidth    : Duration := 2.0E-3) RETURN Output IS
 
     swing    : CONSTANT Duration := (maxwidth - minwidth)/2;
     midpoint : CONSTANT Duration := minwidth + swing;
@@ -39,7 +39,7 @@ PACKAGE BODY Servo.PWM IS
       RAISE Servo_Error WITH "PWM pulse frequency is too high";
     END IF;
 
-    outp := NEW OutputSubclass'(pwmout, swing, midpoint);
+    outp := NEW OutputSubclass'(pwmout, swing, midpoint, scalefactor);
     outp.Put(position);
 
     RETURN outp;
@@ -52,7 +52,7 @@ PACKAGE BODY Servo.PWM IS
     position : Servo.Position) IS
 
   BEGIN
-    Self.pwmout.Put(Self.midpoint + Self.swing*Duration(position));
+    Self.pwmout.Put(Self.midpoint + Self.swing*Duration(position*Self.scale));
   END Put;
 
 END Servo.PWM;

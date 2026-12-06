@@ -110,16 +110,17 @@ PACKAGE BODY MUNTS_0018.PWM IS
   END Create_MD13S_Output;
 
   FUNCTION Create_Servo_Output
-   (connector : ConnectorID;
-    frequency : Positive := 50;
-    position  : Servo.Position := Servo.NeutralPosition) RETURN Servo.Output IS
+   (connector   : ConnectorID;
+    frequency   : Positive       := 50;
+    position    : Servo.Position := Servo.NeutralPosition;
+    scalefactor : Servo.Position := 1.0) RETURN Servo.Output IS
 
   BEGIN
     CheckConnector(Servo_Designators, connector);
 
     RETURN Servo.PWM.Create
      (Standard.PWM.libsimpleio.Create
-      (Servo_Designators(connector), frequency), position);
+      (Servo_Designators(connector), frequency), position, scalefactor);
   END Create_Servo_Output;
 
 END MUNTS_0018.PWM;

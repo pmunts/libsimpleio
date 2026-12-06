@@ -30,10 +30,12 @@ WITH lpc11xx;
 WITH LPC1114IOP.GPIO;
 WITH LPC1114IOP.Pins; USE LPC1114IOP.Pins;
 WITH Motor;
+WITH Servo;
 
 USE TYPE Interfaces.C.int;
 USE TYPE lpc11xx.pin_id_t;
 USE TYPE Motor.Velocity;
+USE TYPE Servo.Position;
 
 PACKAGE BODY LPC1114IOP.PWM IS
 
@@ -43,8 +45,8 @@ PACKAGE BODY LPC1114IOP.PWM IS
   FUNCTION To_Unsigned IS NEW Discrete_To_Unsigned(pwm_frequency_t);
   FUNCTION To_Unsigned IS NEW Discrete_To_Unsigned(servo_frequency_t);
   FUNCTION To_Float    IS NEW Real_To_Float(Standard.PWM.DutyCycle);
-  FUNCTION To_Float    IS NEW Real_To_Float(Standard.Servo.Position);
-  FUNCTION To_Float    IS NEW Real_To_Float(Standard.Motor.Velocity);
+  FUNCTION To_Float    IS NEW Real_To_Float(Servo.Position);
+  FUNCTION To_Float    IS NEW Real_To_Float(Motor.Velocity);
 
   -- Validate LPC1114 PWM output pin
 
@@ -140,24 +142,26 @@ PACKAGE BODY LPC1114IOP.PWM IS
   -- Servo output object constructor
 
   FUNCTION Create
-   (pwmpin    : lpc11xx.pin_id_t;
-    frequency : servo_frequency_t := 50;
-    position  : Standard.Servo.Position := 0.0) RETURN Standard.Servo.Output IS
+   (pwmpin      : lpc11xx.pin_id_t;
+    frequency   : servo_frequency_t := 50;
+    position    : Servo.Position    := 0.0;
+    scalefactor : Servo.Position    := 1.0) RETURN Servo.Output IS
 
     self : ServoOutputClass;
 
   BEGIN
-    self.Initialize(pwmpin, frequency, position);
+    self.Initialize(pwmpin, frequency, position, scalefactor);
     RETURN NEW ServoOutputClass'(self);
   END Create;
 
   -- Servo output object initializer
 
   PROCEDURE Initialize
-   (self      : OUT ServoOutputClass;
-    pwmpin    : lpc11xx.pin_id_t;
-    frequency : servo_frequency_t := 50;
-    position  : Standard.Servo.Position := 0.0) IS
+   (self        : OUT ServoOutputClass;
+    pwmpin      : lpc11xx.pin_id_t;
+    frequency   : servo_frequency_t := 50;
+    position    : Servo.Position    := 0.0;
+    scalefactor : Servo.Position    := 1.0) IS
 
     error : Interfaces.C.int;
 
@@ -178,7 +182,8 @@ PACKAGE BODY LPC1114IOP.PWM IS
       RAISE LPC1114IOP.Error WITH "spiagent_servo_configure() failed, error" & error'Image;
     END IF;
 
-    libspiagent.spiagent_servo_put(To_Unsigned(pwmpin), To_Float(position), error);
+    libspiagent.spiagent_servo_put(To_Unsigned(pwmpin),
+      To_Float(position*scalefactor), error);
 
     IF error /= 0 THEN
       RAISE LPC1114IOP.Error WITH "spiagent_servo_put() failed, error" & error'Image;
@@ -186,18 +191,19 @@ PACKAGE BODY LPC1114IOP.PWM IS
 
     self.pwmpin := pwmpin;
     self.freq   := frequency;
+    self.scale  := scalefactor;
   END Initialize;
 
   -- Set servo position
 
   PROCEDURE Put
    (self      : IN OUT ServoOutputClass;
-    position  : Standard.Servo.Position) IS
+    position  : Servo.Position) IS
 
     error : Interfaces.C.int;
 
   BEGIN
-    libspiagent.spiagent_servo_put(To_Unsigned(self.pwmpin), To_Float(position), error);
+    libspiagent.spiagent_servo_put(To_Unsigned(self.pwmpin), To_Float(position*self.scale), error);
 
     IF error /= 0 THEN
       RAISE LPC1114IOP.Error WITH "spiagent_servo_put() failed, error" & error'Image;
@@ -210,8 +216,8 @@ PACKAGE BODY LPC1114IOP.PWM IS
    (pwmpin      : lpc11xx.pin_id_t;
     dirpin      : lpc11xx.pin_id_t;
     frequency   : pwm_frequency_t;
-    velocity    : Standard.Motor.Velocity := 0.0;
-    scalefactor : Standard.Motor.Velocity := 1.0) RETURN Standard.Motor.Output IS
+    velocity    : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) RETURN Motor.Output IS
 
     self : MotorOutputClass1;
 
@@ -227,8 +233,8 @@ PACKAGE BODY LPC1114IOP.PWM IS
     pwmpin      : lpc11xx.pin_id_t;
     dirpin      : lpc11xx.pin_id_t;
     frequency   : pwm_frequency_t;
-    velocity    : Standard.Motor.Velocity := 0.0;
-    scalefactor : Standard.Motor.Velocity := 1.0) IS
+    velocity    : Motor.Velocity := 0.0;
+    scalefactor : Motor.Velocity := 1.0) IS
 
     error : Interfaces.C.int;
 
@@ -277,7 +283,7 @@ PACKAGE BODY LPC1114IOP.PWM IS
 
   PROCEDURE Put
    (self      : IN OUT MotorOutputClass1;
-    velocity  : Standard.Motor.Velocity) IS
+    velocity  : Motor.Velocity) IS
 
     error : Interfaces.C.int;
 
