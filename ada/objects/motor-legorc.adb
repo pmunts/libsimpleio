@@ -50,10 +50,10 @@ PACKAGE BODY Motor.LEGORC IS
   BEGIN
     IF velo*Self.scale >= 0.0 THEN
       dir := Standard.LEGORC.Forward;
-      dat := Standard.LEGORC.Data(abs (7.0*Float(velo*Self.scale)));
+      dat := Standard.LEGORC.Data(ABS(7.0*Float(velo*Self.scale)));
     ELSE
       dir := Standard.LEGORC.Backward;
-      dat := Standard.LEGORC.Data(abs (7.0*Float(velo*Self.scale)));
+      dat := Standard.LEGORC.Data(ABS(7.0*Float(velo*Self.scale)));
     END IF;
 
     Self.ired.Put(Self.chan, Standard.LEGORC.Command(Self.mot), dat, dir);

@@ -76,14 +76,14 @@ PACKAGE BODY Grove_TB6612.Motor IS
 
       run(0)  := CMD_MOTOR_CW;
       run(1)  := I2C.Byte(Channels'Pos(Self.chan));
-      run(2)  := I2C.Byte(255.0*Float(abs V*Self.scale));
+      run(2)  := I2C.Byte(255.0*Float(ABS(V*Self.scale)));
       Self.dev.Command(run);
     ELSIF V*Self.scale < 0.0 THEN
       -- Negative velocity/reverse/counterclockwise
 
       run(0)  := CMD_MOTOR_CCW;
       run(1)  := I2C.Byte(Channels'Pos(Self.chan));
-      run(2)  := I2C.Byte(255.0*Float(abs V*Self.scale));
+      run(2)  := I2C.Byte(255.0*Float(ABS(V*Self.scale)));
       Self.dev.Command(run);
     ELSE
       -- Zero velocity/stop

@@ -25,7 +25,7 @@ PACKAGE BODY Motor.PWM IS
   FUNCTION ToDuty(velo : Motor.Velocity) RETURN Standard.PWM.DutyCycle IS
 
   BEGIN
-    RETURN Standard.PWM.DutyCycle(abs 100.0*Float(velo));
+    RETURN Standard.PWM.DutyCycle(ABS(100.0*Float(velo)));
   END ToDuty;
 
   -- Type 1 motor outputs: Consisting of one PWM output for speed and one
