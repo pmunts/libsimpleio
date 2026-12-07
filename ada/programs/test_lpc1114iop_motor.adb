@@ -69,7 +69,7 @@ BEGIN
 
   -- Configure I/O pins
 
-  Motor1 := Create(LPC1114IOP.Pins.LPC1114_PWM1, LPC1114IOP.Pins.LPC1114_GPIO0, Frequency);
+  Motor1 := Create(LPC1114_PWM1, LPC1114_GPIO0, Frequency);
 
   -- Set motor speed
 
