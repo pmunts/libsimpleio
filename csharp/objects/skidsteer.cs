@@ -33,10 +33,8 @@ namespace IO.Objects.SkidSteer
     /// <summary>
     /// Skid Steering 2WD vehicle object constructor.
     /// </summary>
-    /// <param name="left">Left motor driver output object instance.
-    /// instance.</param>
-    /// <param name="right">Right motor driver output object instance.
-    /// instance.</param>
+    /// <param name="left">Left motor driver output object instance.</param>
+    /// <param name="right">Right motor driver output object instance.</param>
     /// <param name="sensitivity">Steering sensitivity scale factor.
     /// Allowed values range from 0.0 (exclusive) to 1.0 (inclusive).</param>
     public Vehicle2WD(IO.Interfaces.Motor.Output left,
