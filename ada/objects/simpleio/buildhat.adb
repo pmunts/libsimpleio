@@ -29,6 +29,8 @@ USE TYPE Ada.Real_Time.Time;
 
 PACKAGE BODY BuildHAT IS
 
+  -- Build HAT device object constructor
+
   FUNCTION Create
    (serialport : String   := DefaultSerialPort;
     baudrate   : Positive := DefaultBaudRate) RETURN Device IS
@@ -39,6 +41,8 @@ PACKAGE BODY BuildHAT IS
     dev.Initialize(serialport, baudrate);
     RETURN NEW DeviceClass'(dev);
   END Create;
+
+  -- Build HAT device object initializer
 
   PROCEDURE Initialize
    (Self       : OUT DeviceClass;
@@ -56,6 +60,8 @@ PACKAGE BODY BuildHAT IS
 
     Self.Send("echo 0" & ASCII.CR);
   END Initialize;
+
+  -- Send a command string to the Build HAT firmware serial port monitor
 
   PROCEDURE Send
    (Self       : DeviceClass;
@@ -76,6 +82,8 @@ PACKAGE BODY BuildHAT IS
       RAISE Error WITH "Unexpected number of bytes sent";
     END IF;
   END Send;
+
+  -- Receive a character from the Build HAT firmware serial port monitor
 
   FUNCTION Receive
    (Self       : DeviceClass;
@@ -109,6 +117,9 @@ PACKAGE BODY BuildHAT IS
     RETURN c;
   END Receive;
 
+  -- Receive a response string matching a regular expression pattern from
+  -- the Build HAT firmware serial port monitor
+
   FUNCTION Receive
    (Self       : DeviceClass;
     pattern    : GNAT.RegExp.RegExp;
@@ -140,7 +151,22 @@ PACKAGE BODY BuildHAT IS
       END IF;
     END LOOP;
 
+    Debug.Put(inbuf(1 .. count));
     RETURN inbuf(1 .. count);
   END Receive;
+
+  -- Flush buffered serial port data from the Build HAT serial port monitor
+
+  PROCEDURE Flush(Self : DeviceClass) IS
+
+    err : Integer;
+
+  BEGIN
+    libSerial.Flush(Self.fd, libSerial.FLUSH_INPUT, err);
+
+    IF err > 0 THEN
+      RAISE Error WITH "libLinux.Flush() failed, " & errno.strerror(err);
+    END IF;
+  END Flush;
 
 END BuildHAT;

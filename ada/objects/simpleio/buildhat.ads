@@ -33,28 +33,43 @@ PACKAGE BuildHAT IS
   TYPE Device      IS ACCESS DeviceClass;
   TYPE Ports       IS (PortA, PortB, PortC, PortD);
 
+  -- Build HAT device object constructor
+
   FUNCTION Create
    (serialport : String   := DefaultSerialPort;
     baudrate   : Positive := DefaultBaudRate) RETURN Device;
+
+  -- Build HAT device object initializer
 
   PROCEDURE Initialize
    (Self       : OUT DeviceClass;
     serialport : String   := DefaultSerialPort;
     baudrate   : Positive := DefaultBaudRate);
 
+  -- Send a command string to the Build HAT firmware serial port monitor
+
   PROCEDURE Send
    (Self       : DeviceClass;
     s          : String);
 
+  -- Receive a character from the Build HAT firmware serial port monitor
+
   FUNCTION Receive
    (Self       : DeviceClass;
     timeout    : Duration := 1.0) RETURN Character;
+
+  -- Receive a response string matching a regular expression pattern from
+  -- the Build HAT firmware serial port monitor
 
   FUNCTION Receive
    (Self       : DeviceClass;
     pattern    : GNAT.RegExp.RegExp;
     maxlength  : Positive := 255;
     timeout    : Duration := 1.0) RETURN String;
+
+  -- Flush buffered serial port data from the Build HAT serial port monitor
+
+  PROCEDURE Flush(Self : DeviceClass);
 
 PRIVATE
 
