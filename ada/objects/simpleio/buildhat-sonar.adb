@@ -75,11 +75,11 @@ PACKAGE BODY BuildHAT.SONAR IS
     HAT  : DeviceClass;
     port : Ports) IS
 
-    patt : CONSTANT String := "P" & Trim(Ports'Pos(port)'Image) & "M1: [+-][0-9]+";
+    patt : CONSTANT String := "P" & Trim(Ports'Pos(port)'Image) & "M0: [+-][0-9]+";
 
   BEGIN
     HAT.Send("port" & Ports'Pos(port)'Image &
-      " ; plimit 1 ; set -1 ; select 1" & ASCII.CR);
+      " ; plimit 1 ; set -1 ; select 0" & ASCII.CR);
 
     Self.myHAT   := HAT;
     Self.myport  := port;
@@ -113,7 +113,7 @@ PACKAGE BODY BuildHAT.SONAR IS
 
   BEGIN
     Self.myHAT.Send("port" & Ports'Pos(Self.myport)'Image &
-      " ; plimit 1 ; set -1 ; select 1" & ASCII.CR);
+      " ; plimit 1 ; set -1 ; select 0" & ASCII.CR);
 
     Self.enabled := False;
   END Enable;
