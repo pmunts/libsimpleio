@@ -36,7 +36,7 @@ BEGIN
   Put_Line("using the LEGO(R) Technic(TM) Powered Up Ultrasonic Sensor");
   New_Line;
 
-  sensor := BuildHAT.SONAR.Create(BuildHAT.Create, BuildHAT.PortD);
+  sensor := BuildHAT.SONAR.Create(BuildHAT.Create, BuildHAT.PortA);
 
   LOOP
     mm := Natural(Distance.ToMillimeters(sensor.Get));
