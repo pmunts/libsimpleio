@@ -94,6 +94,8 @@ PACKAGE BODY BuildHAT.SONAR IS
     mm : Natural;
 
   BEGIN
+    Self.myHAT.Flush;
+
     DECLARE
       resp : String := Self.myHAT.Receive(Self.myregex);
     BEGIN
