@@ -79,7 +79,7 @@ PACKAGE BODY BuildHAT.SONAR IS
 
   BEGIN
     HAT.Send("port" & Ports'Pos(port)'Image &
-      " ; plimit 1 ; set -1 ; select 0" & ASCII.CR);
+      " ; port_plimit 1 ; set -1 ; select 0" & ASCII.CR);
 
     Self.myHAT   := HAT;
     Self.myport  := port;
@@ -113,7 +113,7 @@ PACKAGE BODY BuildHAT.SONAR IS
 
   BEGIN
     Self.myHAT.Send("port" & Ports'Pos(Self.myport)'Image &
-      " ; plimit 1 ; set -1 ; select 0" & ASCII.CR);
+      " ; port_plimit 1 ; set -1 ; select 0" & ASCII.CR);
 
     Self.enabled := False;
   END Enable;
@@ -124,7 +124,7 @@ PACKAGE BODY BuildHAT.SONAR IS
 
   BEGIN
     Self.myHAT.Send("port" & Ports'Pos(Self.myport)'Image &
-      " ; plimit 0 ; set 0 ; select" & ASCII.CR);
+      " ; port_plimit 1 ; set -1 ; select" & ASCII.CR);
 
     Self.enabled := False;
   END Disable;
