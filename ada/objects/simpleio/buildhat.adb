@@ -18,9 +18,14 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
+WITH Ada.Real_Time;
+
 WITH Debug;
 WITH errno;
+WITH libLinux;
 WITH libSerial;
+
+USE TYPE Ada.Real_Time.Time;
 
 PACKAGE BODY BuildHAT IS
 
@@ -48,6 +53,8 @@ PACKAGE BODY BuildHAT IS
     IF err > 0 THEN
       RAISE Error WITH "libSerial.Open() failed, " & errno.strerror(err);
     END IF;
+
+    Self.Send("echo 0" & ASCII.CR);
   END Initialize;
 
   PROCEDURE Send
@@ -69,5 +76,71 @@ PACKAGE BODY BuildHAT IS
       RAISE Error WITH "Unexpected number of bytes sent";
     END IF;
   END Send;
+
+  FUNCTION Receive
+   (Self       : DeviceClass;
+    timeout    : Duration := 1.0) RETURN Character IS
+
+    c   : Character;
+    err : Integer;
+    cnt : Integer;
+
+  BEGIN
+    libLinux.PollInput(Self.fd, Natural(timeout*1000), err);
+
+    IF err = errno.EAGAIN THEN
+      RETURN ASCII.NUL;
+    END IF;
+
+    IF err > 0 THEN
+      RAISE Error WITH "libLinux.PollInput() failed, " & errno.strerror(err);
+    END IF;
+
+    libSerial.Receive(Self.fd, c'Address, 1, cnt, err);
+
+    IF err > 0 THEN
+      RAISE Error WITH "libSerial.Receive() failed, " & errno.strerror(err);
+    END IF;
+
+    IF cnt /= 1 THEN
+      RAISE Error WITH "Unexpected number of bytes received";
+    END IF;
+
+    RETURN c;
+  END Receive;
+
+  FUNCTION Receive
+   (Self       : DeviceClass;
+    pattern    : GNAT.RegExp.RegExp;
+    maxlength  : Positive := 255;
+    timeout    : Duration := 1.0) RETURN String IS
+
+    Tstart  : CONSTANT Ada.Real_Time.Time := Ada.Real_Time.Clock;
+    Tlate   : CONSTANT Ada.Real_Time.Time := Tstart + Ada.Real_Time.To_Time_Span(timeout);
+    c       : Character;
+    count   : Natural := 0;
+    inbuf   : String(1 .. maxlength) := (OTHERS => ASCII.NUL);
+
+  BEGIN
+    WHILE NOT GNAT.RegExp.Match(inbuf(1 .. count), pattern) LOOP
+      IF Ada.Real_Time.Clock > Tlate THEN
+        RAISE Error WITH "Response timeout expired";
+      END IF;
+
+      c := Self.Receive;
+
+      IF c = ASCII.NUL THEN
+        NULL;
+      ELSIF c = ASCII.LF OR COUNT = 255 THEN
+        inbuf := (OTHERS => ASCII.NUL);
+        count := 0;
+      ELSE
+        count := count + 1;
+        inbuf(count) := c;
+      END IF;
+    END LOOP;
+
+    RETURN inbuf(1 .. count);
+  END Receive;
 
 END BuildHAT;

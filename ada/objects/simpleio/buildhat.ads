@@ -18,6 +18,8 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
+WITH GNAT.RegExp;
+
 PACKAGE BuildHAT IS
 
   Error : EXCEPTION;
@@ -28,7 +30,7 @@ PACKAGE BuildHAT IS
   TYPE Byte        IS MOD 256;
   TYPE ByteArray   IS ARRAY (Positive RANGE <>) OF Byte;
   TYPE DeviceClass IS TAGGED PRIVATE;
-  TYPE Device      IS ACCESS ALL DeviceClass'Class;
+  TYPE Device      IS ACCESS DeviceClass;
   TYPE Ports       IS (PortA, PortB, PortC, PortD);
 
   FUNCTION Create
@@ -43,6 +45,16 @@ PACKAGE BuildHAT IS
   PROCEDURE Send
    (Self       : DeviceClass;
     s          : String);
+
+  FUNCTION Receive
+   (Self       : DeviceClass;
+    timeout    : Duration := 1.0) RETURN Character;
+
+  FUNCTION Receive
+   (Self       : DeviceClass;
+    pattern    : GNAT.RegExp.RegExp;
+    maxlength  : Positive := 255;
+    timeout    : Duration := 1.0) RETURN String;
 
 PRIVATE
 
