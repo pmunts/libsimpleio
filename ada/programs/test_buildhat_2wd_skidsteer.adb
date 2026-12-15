@@ -34,10 +34,13 @@
 WITH Ada.Text_IO; USE Ada.Text_IO;
 
 WITH BuildHAT.PassiveMotor;
+WITH BuildHAT.SONAR;
+WITH Distance;
 WITH Motor;
 WITH SkidSteer2WD;
 WITH Vehicle;
 
+USE TYPE Distance.meters;
 USE TYPE Motor.Velocity;
 USE TYPE Vehicle.Steering;
 
@@ -46,35 +49,31 @@ PROCEDURE test_buildhat_2wd_skidsteer IS
   dev   : BuildHAT.Device;
   left  : Motor.Output;
   right : Motor.Output;
+  sonar : Distance.Input;
   car   : Vehicle.Controller;
+  dist  : Distance.meters;
 
 BEGIN
   New_Line;
-  Put_Line("2WD Skid Steer Vehicle Test");
+  Put_Line("Raspberry Pi Build HAT 2WD Skid Steer Vehicle Test");
   New_Line;
 
   dev   := BuildHAT.Create;
   left  := BuildHAT.PassiveMotor.Create(dev, BuildHAT.PortA, scalefactor => -0.7);
   right := BuildHAT.PassiveMotor.Create(dev, BuildHAT.PortB, scalefactor => +0.7);
+  sonar := BuildHAT.SONAR.Create(dev, BuildHAT.PortC);
   car   := SkidSteer2WD.Create(left, right, 0.1);
 
-  car.Go(1.0, 1.0);
-  car.Turn(1.0, 1.0);
-  car.Go(1.0, 1.0);
-  car.Stop;
+  car.Go(1.0, 0.0);
 
-  DELAY 1.0;
+  LOOP
+    dist := sonar.Get;
 
-  car.Go(-1.0, 1.0);
-  car.Turn(1.0, 1.0);
-  car.Go(-1.0, 1.0);
-  car.Stop;
-
-  DELAY 1.0;
-
-  car.Turn(1.0, 2.0);
-
-  DELAY 1.0;
-
-  car.Turn(-1.0, 2.0);
+    IF dist > 0.0 AND dist < 0.2 THEN
+      car.Stop;
+      car.Go(-1.0, 0.5);
+      car.Turn(-1.0, 1.0);
+      car.Go(1.0, 0.0);
+    END IF;
+  END LOOP;
 END test_buildhat_2wd_skidsteer;
