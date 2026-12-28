@@ -131,7 +131,7 @@ void fbgl_destroy(fbgl_t *fb);
 /**
  * Drawing functions
  */
-void fbgl_clear(uint32_t color);
+void fbgl_set_bg(fbgl_t *fb, uint32_t color);
 void fbgl_put_pixel(int x, int y, uint32_t color, fbgl_t *fb);
 void fbgl_draw_line(fbgl_point_t x, fbgl_point_t y, uint32_t color, fbgl_t *fb);
 
