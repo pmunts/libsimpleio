@@ -30,7 +30,7 @@ PROCEDURE test_adafruit_tft_hat_2_2_buttons IS
 
 BEGIN
   New_Line;
-  Put_Line("Adafruit PiTFT 2.2"" Button Test");
+  Put_Line("Adafruit PiTFT aka TFT HAT 2.2"" Button Test");
   New_Line;
 
   LOOP
