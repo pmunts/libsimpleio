@@ -1,0 +1,76 @@
+-- Copyright (C)2026, Philip Munts dba Munts Technologies.
+--
+-- Redistribution and use in source and binary forms, with or without
+-- modification, are permitted provided that the following conditions are met:
+--
+-- * Redistributions of source code must retain the above copyright notice,
+--   this list of conditions and the following disclaimer.
+--
+-- THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+-- AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+-- IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+-- ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+-- LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+-- CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+-- SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+-- INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+-- CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+-- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+-- POSSIBILITY OF SUCH DAMAGE.
+
+WITH libFBGL;
+
+PACKAGE FBGL IS
+
+  Error : EXCEPTION;
+
+  TYPE Screen IS TAGGED PRIVATE;
+
+  -- Initialize a framebuffer screen object
+
+  PROCEDURE Initialize(Self : IN OUT Screen; fbname : String);
+
+  -- Destroy a framebuffer screen object
+
+  PROCEDURE Destroy(Self : IN OUT Screen);
+
+  -- Get physical screen width
+
+  FUNCTION Width(Self : Screen) RETURN Natural;
+
+  -- Get physical screen height
+
+  FUNCTION Height(Self : Screen) RETURN Natural;
+
+  -- Fill screen with a color
+
+  PROCEDURE Fill(Self : Screen; color : libFBGL.color_t);
+
+  -- Draw a dot (e.g. a single pixel)
+
+  PROCEDURE Dot
+   (Self  : Screen;
+    x     : Natural;
+    y     : Natural;
+    color : libFBGL.color_t);
+
+  -- Draw a line
+
+  PROCEDURE Line
+   (Self  : Screen;
+    x1    : Natural;
+    y1    : Natural;
+    x2    : Natural;
+    y2    : Natural;
+    color : libFBGL.color_t);
+
+PRIVATE
+
+  TYPE Screen IS TAGGED RECORD
+    myhandle : libFBGL.handle_t := libFBGL.NullHandle;
+    mywidth  : Natural          := 0;
+    myheight : Natural          := 0;
+  END RECORD;
+
+  Destroyed : CONSTANT Screen := Screen'(libFBGL.NullHandle, 0, 0);
+END FBGL;
