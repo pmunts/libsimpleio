@@ -270,7 +270,7 @@ int fbgl_init(const char *device, fbgl_t *fb)
 	fb->fd = device == NULL ? open(DEFAULT_FB, O_RDWR) :
 				  open(device, O_RDWR);
 	if (fb->fd == -1) {
-		perror("Error openning framebuffer device");
+		perror("Error opening framebuffer device");
 		return -1;
 	}
 
