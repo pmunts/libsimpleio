@@ -1,3 +1,6 @@
+-- Framebuffer services using FBGL (https://github.com/lvntky/fbgl) Frame
+-- Buffer Graphics Library thin binding package libFBFL.
+
 -- Copyright (C)2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
@@ -33,14 +36,14 @@ PACKAGE BODY FBGL IS
       RAISE FBGL.Error WITH "Self is not Destroyed";
     END IF;
 
-    libFBGL.Initialize(fbname & ASCII.NUL, Self.myhandle, error);
+    libFBGL.Initialize(fbname & ASCII.NUL, Self.myfb, error);
 
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGL.Initialize failed, " &
         errno.strerror(error);
     END IF;
 
-    libFBGL.Dimensions(Self.myhandle, Self.mywidth, Self.myheight, error);
+    libFBGL.Dimensions(Self.myfb, Self.mywidth, Self.myheight, error);
 
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGL.Dimensions failed, " &
@@ -55,7 +58,7 @@ PACKAGE BODY FBGL IS
     error : Integer;
 
   BEGIN
-    libFBGL.Destroy(Self.myhandle, error);
+    libFBGL.Destroy(Self.myfb, error);
 
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGL.Destroy failed, " &
@@ -88,7 +91,7 @@ PACKAGE BODY FBGL IS
     error : Integer;
 
   BEGIN
-    libFBGL.Fill(Self.myhandle, color, error);
+    libFBGL.Fill(Self.myfb, color, error);
 
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGL.Fill failed, " &
@@ -107,7 +110,7 @@ PACKAGE BODY FBGL IS
     error : Integer;
 
   BEGIN
-    libFBGL.Dot(Self.myhandle, x, y, color, error);
+    libFBGL.Dot(Self.myfb, x, y, color, error);
 
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGL.Dot failed, " &
@@ -128,7 +131,7 @@ PACKAGE BODY FBGL IS
     error : Integer;
 
   BEGIN
-    libFBGL.Line(Self.myhandle, x1, y1, x2, y2, color, error);
+    libFBGL.Line(Self.myfb, x1, y1, x2, y2, color, error);
 
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGL.Line failed, " &
@@ -140,17 +143,17 @@ PACKAGE BODY FBGL IS
 
   PROCEDURE Rectangle
    (Self  : Screen;
-    x1    : Natural; -- Top left
-    y1    : Natural; -- Top left
-    x2    : Natural; -- Bottom right
-    y2    : Natural; -- Bottom right
+    x1    : Natural; -- Top left corner
+    y1    : Natural; -- Top left corner
+    x2    : Natural; -- Bottom right corner
+    y2    : Natural; -- Bottom right corner
     color : libFBGL.fb_color_t;
     fill  : Filling := Outline) IS
 
     error : Integer;
 
   BEGIN
-    libFBGL.Rectangle(Self.myhandle, x1, y1, x2, y2, color,
+    libFBGL.Rectangle(Self.myfb, x1, y1, x2, y2, color,
       Filling'Pos(fill), error);
 
     IF error /= 0 THEN
@@ -172,12 +175,100 @@ PACKAGE BODY FBGL IS
     error : Integer;
 
   BEGIN
-    libFBGL.Circle(Self.myhandle, x, y, r, color, Filling'Pos(fill), error);
+    libFBGL.Circle(Self.myfb, x, y, r, color, Filling'Pos(fill), error);
 
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGL.Circle failed, " &
         errno.strerror(error);
     END IF;
   END Circle;
+
+  -- Load texture image file (.tga) into memory
+
+  PROCEDURE LoadTexture
+   (Self     : Screen;
+    filename : String;
+    texture  : OUT libFBGL.tga_handle_t) IS
+
+    error : Integer;
+
+  BEGIN
+    libFBGL.Texture_Load(filename & ASCII.NUL, texture, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Texture_Load failed, " &
+        errno.strerror(error);
+    END IF;
+  END LoadTexture;
+
+  -- Unload texture image from memory
+
+  PROCEDURE UnloadTexture
+   (Self     : Screen;
+    texture  : IN OUT LibFBGL.tga_handle_t) IS
+
+    error : Integer;
+
+  BEGIN
+    libFBGL.Texture_Unload(texture, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Texture_Unload failed, " &
+        errno.strerror(error);
+    END IF;
+  END UnloadTexture;
+
+  -- Draw texture image from memory
+
+  PROCEDURE Texture
+   (Self     : Screen;
+    texture  : libFBGL.tga_handle_t;
+    x        : Natural;    -- Top left corner
+    y        : Natural) IS -- Top left corner
+
+    error : Integer;
+
+  BEGIN
+    libFBGL.Texture(Self.myfb, texture, x, y, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Texture failed, " &
+        errno.strerror(error);
+    END IF;
+  END Texture;
+
+  -- Draw texture image from a .tga file
+
+  PROCEDURE Texture
+   (Self     : Screen;
+    filename : String;
+    x        : Natural;    -- Top left corner
+    y        : Natural) IS -- Top left corner
+
+    texture : libFBGL.tga_handle_t;
+    error   : Integer;
+
+  BEGIN
+    libFBGL.Texture_Load(filename & ASCII.NUL, texture, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Texture_Load failed, " &
+        errno.strerror(error);
+    END IF;
+
+    libFBGL.Texture(Self.myfb, texture, x, y, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Texture failed, " &
+        errno.strerror(error);
+    END IF;
+
+    libFBGL.Texture_Unload(texture, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Texture_Unload failed, " &
+        errno.strerror(error);
+    END IF;
+  END Texture;
 
 END FBGL;

@@ -149,16 +149,14 @@ void FBGL_pixel(void *fb, uint32_t x, uint32_t y, uint32_t color,
     return;
   }
 
-  fbgl_t *fb = fb;
-
-  if (x >= fb->width)
+  if (x >= ((fbgl_t* )fb)->width)
   {
     *error = EINVAL;
     ERRORMSG("x argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (y >= fb->height)
+  if (y >= ((fbgl_t* )fb)->height)
   {
     *error = EINVAL;
     ERRORMSG("y argument is out of range", *error, __LINE__ - 3);
@@ -183,30 +181,28 @@ void FBGL_line(void *fb, uint32_t x1, uint32_t y1, uint32_t x2,
     return;
   }
 
-  fbgl_t *fb = fb;
-
-  if (x1 >= fb->width)
+  if (x1 >= ((fbgl_t* )fb)->width)
   {
     *error = EINVAL;
     ERRORMSG("x1 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (y1 >= fb->height)
+  if (y1 >= ((fbgl_t* )fb)->height)
   {
     *error = EINVAL;
     ERRORMSG("y1 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (x2 >= fb->width)
+  if (x2 >= ((fbgl_t* )fb)->width)
   {
     *error = EINVAL;
     ERRORMSG("x2 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (y2 >= fb->height)
+  if (y2 >= ((fbgl_t* )fb)->height)
   {
     *error = EINVAL;
     ERRORMSG("y2 argument is out of range", *error, __LINE__ - 3);
@@ -234,30 +230,28 @@ void FBGL_rectangle(void *fb, uint32_t x1, uint32_t y1, uint32_t x2,
     return;
   }
 
-  fbgl_t *fb = fb;
-
-  if (x1 >= fb->width)
+  if (x1 >= ((fbgl_t* )fb)->width)
   {
     *error = EINVAL;
     ERRORMSG("x1 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (y1 >= fb->height)
+  if (y1 >= ((fbgl_t* )fb)->height)
   {
     *error = EINVAL;
     ERRORMSG("y1 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (x2 >= fb->width)
+  if (x2 >= ((fbgl_t* )fb)->width)
   {
     *error = EINVAL;
     ERRORMSG("x2 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (y2 >= fb->height)
+  if (y2 >= ((fbgl_t* )fb)->height)
   {
     *error = EINVAL;
     ERRORMSG("y2 argument is out of range", *error, __LINE__ - 3);
@@ -303,24 +297,22 @@ void FBGL_circle(void *fb, uint32_t x, uint32_t y, uint32_t r,
     return;
   }
 
-  fbgl_t *fb = fb;
-
-  if (x >= fb->width)
+  if (x >= ((fbgl_t* )fb)->width)
   {
     *error = EINVAL;
     ERRORMSG("x argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (y >= fb->height)
+  if (y >= ((fbgl_t* )fb)->height)
   {
     *error = EINVAL;
     ERRORMSG("y argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if (((int) x - (int) r < 0) || (x + r >= fb->width) ||
-      ((int) y - (int) r < 0) || (y + r >= fb->height))
+  if (((int) x - (int) r < 0) || (x + r >= ((fbgl_t* )fb)->width) ||
+      ((int) y - (int) r < 0) || (y + r >= ((fbgl_t* )fb)->height))
   {
     *error = EINVAL;
     ERRORMSG("radius argument is too large to fit screen", *error, __LINE__ - 3);
@@ -339,5 +331,88 @@ void FBGL_circle(void *fb, uint32_t x, uint32_t y, uint32_t r,
   else
     fbgl_draw_circle_outline(x, y, r, color, fb);
 
+  *error = 0;
+}
+
+void FBGL_texture_load(const char *filename, void **texture,
+  int32_t *error)
+{
+  assert(error != NULL);
+
+  // Validate parameters
+
+  if (filename == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("username argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (texture == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("texture argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  *texture = fbgl_load_tga_texture(filename);
+
+  if (*texture == NULL)
+  {
+    *error = errno;
+    ERRORMSG("fgbl_load_tga_texture() failed", *error, __LINE__ - 5);
+    return;
+  }
+
+  *error = 0;
+}
+
+void FBGL_texture_unload(void **texture, int32_t *error)
+{
+  assert(error != NULL);
+
+  // Validate parameters
+
+  if (texture == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("texture argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (*texture == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("*texture argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  fbgl_destroy_texture(*texture);
+  *texture = NULL;
+  *error  = 0;
+}
+
+void FBGL_texture(void *fb, void *texture, uint32_t x, uint32_t y,
+  int32_t *error)
+{
+  assert(error != NULL);
+
+  // Validate parameters
+
+  if (fb == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (texture == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("texture argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  fbgl_draw_texture(fb, texture, x, y);
   *error = 0;
 }

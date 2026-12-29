@@ -1,4 +1,5 @@
--- FBGL (https://github.com/lvntky/fbgl) Frame Buffer Graphics Library wrappers
+-- Thin binding to FBGL (https://github.com/lvntky/fbgl) Frame Buffer Graphics
+-- Library wrapper subprograms
 
 -- Copyright (C)2026, Philip Munts dba Munts Technologies.
 --
@@ -27,86 +28,110 @@ PRIVATE WITH System;
 PACKAGE libFBGL IS
   PRAGMA Link_With("-lsimpleio");
 
-  TYPE fb_handle_t IS PRIVATE;
-  TYPE fb_color_t  IS MOD 2**32;
+  TYPE fb_handle_t  IS PRIVATE;
+  TYPE tga_handle_t IS PRIVATE;
+  TYPE fb_color_t   IS MOD 2**32;
 
-  NullHandle : CONSTANT fb_handle_t;
+  NullFB : CONSTANT fb_handle_t;
 
   PROCEDURE Initialize
-   (fbname : String;
-    fb     : OUT fb_handle_t;
-    error  : OUT Integer);
+   (fbname   : String;
+    fb       : OUT fb_handle_t;
+    error    : OUT Integer);
 
   PRAGMA Import(C, Initialize, "FBGL_initialize");
 
   PROCEDURE Destroy
-   (fb     : IN OUT fb_handle_t;
-    error  : OUT Integer);
+   (fb       : IN OUT fb_handle_t;
+    error    : OUT Integer);
 
   PRAGMA Import(C, Destroy, "FBGL_destroy");
 
   PROCEDURE Dimensions
-   (fb     : fb_handle_t;
-    width  : OUT Natural;
-    height : OUT Natural;
-    error  : OUT Integer);
+   (fb       : fb_handle_t;
+    width    : OUT Natural;
+    height   : OUT Natural;
+    error    : OUT Integer);
 
   PRAGMA Import(C, Dimensions, "FBGL_dimensions");
 
   PROCEDURE Fill
-   (fb     : fb_handle_t;
-    color  : fb_color_t;
-    error  : OUT Integer);
+   (fb       : fb_handle_t;
+    color    : fb_color_t;
+    error    : OUT Integer);
 
   PRAGMA Import(C, Fill, "FBGL_fill");
 
   PROCEDURE Dot
-   (fb     : fb_handle_t;
-    x      : Natural;
-    y      : Natural;
-    color  : fb_color_t;
-    error  : OUT Integer);
+   (fb       : fb_handle_t;
+    x        : Natural;
+    y        : Natural;
+    color    : fb_color_t;
+    error    : OUT Integer);
 
   PRAGMA Import(C, Dot, "FBGL_pixel");
 
   PROCEDURE Line
-   (fb     : fb_handle_t;
-    x1     : Natural;
-    y1     : Natural;
-    x2     : Natural;
-    y2     : Natural;
-    color  : fb_color_t;
-    error  : OUT Integer);
+   (fb       : fb_handle_t;
+    x1       : Natural;
+    y1       : Natural;
+    x2       : Natural;
+    y2       : Natural;
+    color    : fb_color_t;
+    error    : OUT Integer);
 
   PRAGMA Import(C, Line, "FBGL_line");
 
   PROCEDURE Rectangle
-   (fb     : fb_handle_t;
-    x1     : Natural; -- Top left
-    y1     : Natural; -- Top left
-    x2     : Natural; -- Bottom right
-    y2     : Natural; -- Bottom right
-    color  : fb_color_t;
-    filled : Natural;
-    error  : OUT Integer);
+   (fb       : fb_handle_t;
+    x1       : Natural; -- Top left
+    y1       : Natural; -- Top left
+    x2       : Natural; -- Bottom right
+    y2       : Natural; -- Bottom right
+    color    : fb_color_t;
+    filled   : Natural;
+    error    : OUT Integer);
 
   PRAGMA Import(C, Rectangle, "FBGL_rectangle");
 
   PROCEDURE Circle
-   (fb     : fb_handle_t;
-    x      : Natural; -- Center of the circle
-    y      : Natural; -- Center of the circle
-    r      : Natural; -- Radius of the circle
-    color  : fb_color_t;
-    filled : Natural;
-    error  : OUT Integer);
+   (fb       : fb_handle_t;
+    x        : Natural; -- Center of the circle
+    y        : Natural; -- Center of the circle
+    r        : Natural; -- Radius of the circle
+    color    : fb_color_t;
+    filled   : Natural;
+    error    : OUT Integer);
 
   PRAGMA Import(C, Circle, "FBGL_circle");
 
+  PROCEDURE Texture_Load
+   (filename : String;
+    texture  : OUT tga_handle_t;
+    error    : OUT Integer);
+
+  PRAGMA Import(C, Texture_Load, "FBGL_texture_load");
+
+  PROCEDURE Texture_Unload
+   (texture  : IN OUT tga_handle_t;
+    error    : OUT Integer);
+
+  PRAGMA Import(C, Texture_Unload, "FBGL_texture_unload");
+
+  PROCEDURE Texture
+   (fb       : fb_handle_t;
+    texture  : tga_handle_t;
+    x        : Natural; -- Top left corner
+    y        : Natural; -- Top left corner
+    error    : OUT Integer);
+
+  PRAGMA Import(C, Texture, "FBGL_texture");
+
 PRIVATE
 
-  TYPE fb_handle_t IS NEW System.Address;
+  TYPE fb_handle_t  IS NEW System.Address;
+  TYPE tga_handle_t IS NEW System.Address;
 
-  NullHandle : CONSTANT fb_handle_t := fb_handle_t(System.Null_Address);
+  NullFB  : CONSTANT fb_handle_t  := fb_handle_t(System.Null_Address);
 
 END libFBGL;

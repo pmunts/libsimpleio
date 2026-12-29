@@ -1,3 +1,6 @@
+-- Framebuffer services using FBGL (https://github.com/lvntky/fbgl) Frame
+-- Buffer Graphics Library thin binding package libFBFL.
+
 -- Copyright (C)2026, Philip Munts dba Munts Technologies.
 --
 -- Redistribution and use in source and binary forms, with or without
@@ -70,10 +73,10 @@ PACKAGE FBGL IS
 
   PROCEDURE Rectangle
    (Self  : Screen;
-    x1    : Natural; -- Top left
-    y1    : Natural; -- Top left
-    x2    : Natural; -- Bottom right
-    y2    : Natural; -- Bottom right
+    x1    : Natural; -- Top left corner
+    y1    : Natural; -- Top left corner
+    x2    : Natural; -- Bottom right corner
+    y2    : Natural; -- Bottom right corner
     color : libFBGL.fb_color_t;
     fill  : Filling := Outline);
 
@@ -87,13 +90,42 @@ PACKAGE FBGL IS
     color : libFBGL.fb_color_t;
     fill  : Filling := Outline);
 
+  -- Load a texture image file (.tga) into memory
+
+  PROCEDURE LoadTexture
+   (Self     : Screen;
+    filename : String;
+    texture  : OUT libFBGL.tga_handle_t);
+
+  -- Unload texture image from memory
+
+  PROCEDURE UnloadTexture
+   (Self     : Screen;
+    texture  : IN OUT LibFBGL.tga_handle_t);
+
+  -- Draw texture image from memory
+
+  PROCEDURE Texture
+   (Self     : Screen;
+    texture  : libFBGL.tga_handle_t;
+    x        : Natural;  -- Top left corner
+    y        : Natural); -- Top left corner
+
+  -- Draw texture image from a .tga file
+
+  PROCEDURE Texture
+   (Self     : Screen;
+    filename : String;
+    x        : Natural;  -- Top left corner
+    y        : Natural); -- Top left corner
+
 PRIVATE
 
   TYPE Screen IS TAGGED RECORD
-    myhandle : libFBGL.fb_handle_t := libFBGL.NullHandle;
+    myfb     : libFBGL.fb_handle_t := libFBGL.NullFB;
     mywidth  : Natural             := 0;
     myheight : Natural             := 0;
   END RECORD;
 
-  Destroyed : CONSTANT Screen := Screen'(libFBGL.NullHandle, 0, 0);
+  Destroyed : CONSTANT Screen := Screen'(libFBGL.NullFB, 0, 0);
 END FBGL;

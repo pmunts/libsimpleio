@@ -22,11 +22,13 @@
 
 WITH Ada.Text_IO; USE Ada.Text_IO;
 
+WITH libFBGL;
 WITH FBGL;
 
 PROCEDURE test_fbgl IS
 
-  screen : FBGL.Screen;
+  screen  : FBGL.Screen;
+  texture : libFBGL.tga_handle_t;
 
 BEGIN
   New_Line;
@@ -65,6 +67,15 @@ BEGIN
   screen.Circle(screen.Width/2, screen.Height/2, 200, 16#FFFFFFFF#);
   DELAY 2.0;
   screen.Fill(16#00000000#);
+
+  screen.Texture("wallpaper.tga", 0, 0);
+  DELAY 2.0;
+  screen.Fill(16#00000000#);
+  DELAY 1.0;
+  screen.LoadTexture("wallpaper.tga", texture);
+  screen.Texture(texture, 100, 100);
+  screen.UnloadTexture(texture);
+  DELAY 2.0;
 
   screen.Destroy;
 END test_fbgl;
