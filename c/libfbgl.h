@@ -42,6 +42,12 @@ extern void FBGL_pixel(void *handle, uint32_t x, uint32_t y, uint32_t color,
 extern void FBGL_line(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
   uint32_t y2, uint32_t color, int32_t *error);
 
+extern void FBGL_rectangle(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
+  uint32_t y2, uint32_t color, uint32_t filled, int32_t *error);
+
+extern void FBGL_circle(void *handle, uint32_t x, uint32_t y, uint32_t r,
+  uint32_t color, uint32_t filled, int32_t *error);
+
 _END_STD_C
 
 #endif

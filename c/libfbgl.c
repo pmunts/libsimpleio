@@ -151,14 +151,14 @@ void FBGL_pixel(void *handle, uint32_t x, uint32_t y, uint32_t color,
 
   fbgl_t *fb = handle;
 
-  if ((x < 0) || (x >= fb->width))
+  if (x >= fb->width)
   {
     *error = EINVAL;
     ERRORMSG("x argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if ((y < 0) || (y >= fb->height))
+  if (y >= fb->height)
   {
     *error = EINVAL;
     ERRORMSG("y argument is out of range", *error, __LINE__ - 3);
@@ -185,28 +185,28 @@ void FBGL_line(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
 
   fbgl_t *fb = handle;
 
-  if ((x1 < 0) || (x1 >= fb->width))
+  if (x1 >= fb->width)
   {
     *error = EINVAL;
     ERRORMSG("x1 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if ((y1 < 0) || (y1 >= fb->height))
+  if (y1 >= fb->height)
   {
     *error = EINVAL;
     ERRORMSG("y1 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if ((x2 < 0) || (x2 >= fb->width))
+  if (x2 >= fb->width)
   {
     *error = EINVAL;
     ERRORMSG("x2 argument is out of range", *error, __LINE__ - 3);
     return;
   }
 
-  if ((y2 < 0) || (y2 >= fb->height))
+  if (y2 >= fb->height)
   {
     *error = EINVAL;
     ERRORMSG("y2 argument is out of range", *error, __LINE__ - 3);
@@ -219,3 +219,126 @@ void FBGL_line(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
   fbgl_draw_line(start, end, color, handle);
   *error = 0;
 }
+
+void FBGL_rectangle(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
+  uint32_t y2, uint32_t color, uint32_t filled, int32_t *error)
+{
+  assert(error != NULL);
+
+  // Validate parameters
+
+  if (handle == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  fbgl_t *fb = handle;
+
+  if (x1 >= fb->width)
+  {
+    *error = EINVAL;
+    ERRORMSG("x1 argument is out of range", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (y1 >= fb->height)
+  {
+    *error = EINVAL;
+    ERRORMSG("y1 argument is out of range", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (x2 >= fb->width)
+  {
+    *error = EINVAL;
+    ERRORMSG("x2 argument is out of range", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (y2 >= fb->height)
+  {
+    *error = EINVAL;
+    ERRORMSG("y2 argument is out of range", *error, __LINE__ - 3);
+    return;
+  }
+
+  if ((x2 < x1) || (y2 < y1))
+  {
+    *error = EINVAL;
+    ERRORMSG("corners are out of order", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (filled > 1)
+  {
+    *error = EINVAL;
+    ERRORMSG("filled argument is out of range", *error, __LINE__ - 3);
+    return;
+  }
+
+  const fbgl_point_t top_left     = { x1, y1 };
+  const fbgl_point_t bottom_right = { x2, y2 };
+
+  if (filled)
+    fbgl_draw_rectangle_filled(top_left, bottom_right, color, handle);
+  else
+    fbgl_draw_rectangle_outline(top_left, bottom_right, color, handle);
+
+  *error = 0;
+}
+
+void FBGL_circle(void *handle, uint32_t x, uint32_t y, uint32_t r,
+  uint32_t color, uint32_t filled, int32_t *error)
+{
+  assert(error != NULL);
+
+  // Validate parameters
+
+  if (handle == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  fbgl_t *fb = handle;
+
+  if (x >= fb->width)
+  {
+    *error = EINVAL;
+    ERRORMSG("x argument is out of range", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (y >= fb->height)
+  {
+    *error = EINVAL;
+    ERRORMSG("y argument is out of range", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (((int) x - (int) r < 0) || (x + r >= fb->width) ||
+      ((int) y - (int) r < 0) || (y + r >= fb->height))
+  {
+    *error = EINVAL;
+    ERRORMSG("radius argument is too large to fit screen", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (filled > 1)
+  {
+    *error = EINVAL;
+    ERRORMSG("filled argument is out of range", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (filled)
+    fbgl_draw_circle_filled(x, y, r, color, handle);
+  else
+    fbgl_draw_circle_outline(x, y, r, color, handle);
+
+  *error = 0;
+}
+

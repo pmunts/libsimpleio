@@ -51,11 +51,19 @@ BEGIN
   screen.Dot(10, 10, 16#FFFF0000#);
   screen.Dot(20, 20, 16#FF00FF00#);
   screen.Dot(30, 30, 16#FF0000FF#);
-  DELAY 1.0;
+  DELAY 2.0;
   screen.Fill(16#00000000#);
 
   screen.Line(0, 0, screen.Width-1, screen.Height-1, 16#FF0000FF#);
-  DELAY 1.0;
+  screen.Line(screen.Width-1, 0, 0, screen.Height-1, 16#FF00FF00#);
+  DELAY 2.0;
+  screen.Fill(16#00000000#);
+  
+  screen.Rectangle(10, 10, screen.Width-11, screen.Height-11, 16#FFFF0000#);
+  screen.Rectangle(20, 20, screen.Width-21, screen.Height-21, 16#FF00FF00#);
+  screen.Rectangle(30, 30, screen.Width-31, screen.Height-31, 16#FF0000FF#, FBGL.Filled);
+  screen.Circle(screen.Width/2, screen.Height/2, 200, 16#FFFFFFFF#);
+  DELAY 2.0;
   screen.Fill(16#00000000#);
 
   screen.Destroy;

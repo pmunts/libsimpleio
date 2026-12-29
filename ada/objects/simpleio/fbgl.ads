@@ -24,7 +24,9 @@ PACKAGE FBGL IS
 
   Error : EXCEPTION;
 
-  TYPE Screen IS TAGGED PRIVATE;
+  TYPE Screen  IS TAGGED PRIVATE;
+
+  TYPE Filling IS (Outline, Filled);
 
   -- Initialize a framebuffer screen object
 
@@ -49,10 +51,10 @@ PACKAGE FBGL IS
   -- Draw a dot (e.g. a single pixel)
 
   PROCEDURE Dot
-   (Self  : Screen;
-    x     : Natural;
-    y     : Natural;
-    color : libFBGL.color_t);
+   (Self   : Screen;
+    x      : Natural;
+    y      : Natural;
+    color  : libFBGL.color_t);
 
   -- Draw a line
 
@@ -63,6 +65,27 @@ PACKAGE FBGL IS
     x2    : Natural;
     y2    : Natural;
     color : libFBGL.color_t);
+
+  -- Draw a rectangle
+
+  PROCEDURE Rectangle
+   (Self  : Screen;
+    x1    : Natural; -- Top left
+    y1    : Natural; -- Top left
+    x2    : Natural; -- Bottom right
+    y2    : Natural; -- Bottom right
+    color : libFBGL.color_t;
+    fill  : Filling := Outline);
+
+  -- Draw a circle
+
+  PROCEDURE Circle
+   (Self  : Screen;
+    x     : Natural; -- Center of the circle
+    y     : Natural; -- Center of the circle
+    r     : Natural; -- Radius of the circle
+    color : libFBGL.color_t;
+    fill  : Filling := Outline);
 
 PRIVATE
 

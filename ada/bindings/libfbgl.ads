@@ -80,6 +80,29 @@ PACKAGE libFBGL IS
 
   PRAGMA Import(C, Line, "FBGL_line");
 
+  PROCEDURE Rectangle
+   (handle : handle_t;
+    x1     : Natural; -- Top left
+    y1     : Natural; -- Top left
+    x2     : Natural; -- Bottom right
+    y2     : Natural; -- Bottom right
+    color  : color_t;
+    filled : Natural;
+    error  : OUT Integer);
+
+  PRAGMA Import(C, Rectangle, "FBGL_rectangle");
+
+  PROCEDURE Circle
+   (handle : handle_t;
+    x      : Natural; -- Center of the circle
+    y      : Natural; -- Center of the circle
+    r      : Natural; -- Radius of the circle
+    color  : color_t;
+    filled : Natural;
+    error  : OUT Integer);
+
+  PRAGMA Import(C, Circle, "FBGL_circle");
+
 PRIVATE
 
   TYPE handle_t IS NEW System.Address;

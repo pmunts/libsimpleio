@@ -19,7 +19,6 @@
 -- POSSIBILITY OF SUCH DAMAGE.
 
 WITH errno;
-WITH libFBGL;
 
 PACKAGE BODY FBGL IS
 
@@ -136,5 +135,49 @@ PACKAGE BODY FBGL IS
         errno.strerror(error);
     END IF;
   END Line;
+
+  -- Draw a rectangle
+
+  PROCEDURE Rectangle
+   (Self  : Screen;
+    x1    : Natural; -- Top left
+    y1    : Natural; -- Top left
+    x2    : Natural; -- Bottom right
+    y2    : Natural; -- Bottom right
+    color : libFBGL.color_t;
+    fill  : Filling := Outline) IS
+
+    error : Integer;
+
+  BEGIN
+    libFBGL.Rectangle(Self.myhandle, x1, y1, x2, y2, color,
+      Filling'Pos(fill), error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Line failed, " &
+        errno.strerror(error);
+    END IF;
+  END Rectangle;
+
+  -- Draw a circle
+
+  PROCEDURE Circle
+   (Self  : Screen;
+    x     : Natural; -- Center of the circle
+    y     : Natural; -- Center of the circle
+    r     : Natural; -- Radius of the circle
+    color : libFBGL.color_t;
+    fill  : Filling := Outline) IS
+
+    error : Integer;
+
+  BEGIN
+    libFBGL.Circle(Self.myhandle, x, y, r, color, Filling'Pos(fill), error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Circle failed, " &
+        errno.strerror(error);
+    END IF;
+  END Circle;
 
 END FBGL;
