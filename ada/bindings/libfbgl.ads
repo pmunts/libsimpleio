@@ -27,26 +27,26 @@ PRIVATE WITH System;
 PACKAGE libFBGL IS
   PRAGMA Link_With("-lsimpleio");
 
-  TYPE handle_t IS PRIVATE;
-  TYPE color_t  IS MOD 2**32;
+  TYPE fb_handle_t IS PRIVATE;
+  TYPE fb_color_t  IS MOD 2**32;
 
-  NullHandle : CONSTANT handle_t;
+  NullHandle : CONSTANT fb_handle_t;
 
   PROCEDURE Initialize
    (fbname : String;
-    handle : OUT handle_t;
+    fb     : OUT fb_handle_t;
     error  : OUT Integer);
 
   PRAGMA Import(C, Initialize, "FBGL_initialize");
 
   PROCEDURE Destroy
-   (handle : IN OUT handle_t;
+   (fb     : IN OUT fb_handle_t;
     error  : OUT Integer);
 
   PRAGMA Import(C, Destroy, "FBGL_destroy");
 
   PROCEDURE Dimensions
-   (handle : handle_t;
+   (fb     : fb_handle_t;
     width  : OUT Natural;
     height : OUT Natural;
     error  : OUT Integer);
@@ -54,50 +54,50 @@ PACKAGE libFBGL IS
   PRAGMA Import(C, Dimensions, "FBGL_dimensions");
 
   PROCEDURE Fill
-   (handle : handle_t;
-    color  : color_t;
+   (fb     : fb_handle_t;
+    color  : fb_color_t;
     error  : OUT Integer);
 
   PRAGMA Import(C, Fill, "FBGL_fill");
 
   PROCEDURE Dot
-   (handle : handle_t;
+   (fb     : fb_handle_t;
     x      : Natural;
     y      : Natural;
-    color  : color_t;
+    color  : fb_color_t;
     error  : OUT Integer);
 
   PRAGMA Import(C, Dot, "FBGL_pixel");
 
   PROCEDURE Line
-   (handle : handle_t;
+   (fb     : fb_handle_t;
     x1     : Natural;
     y1     : Natural;
     x2     : Natural;
     y2     : Natural;
-    color  : color_t;
+    color  : fb_color_t;
     error  : OUT Integer);
 
   PRAGMA Import(C, Line, "FBGL_line");
 
   PROCEDURE Rectangle
-   (handle : handle_t;
+   (fb     : fb_handle_t;
     x1     : Natural; -- Top left
     y1     : Natural; -- Top left
     x2     : Natural; -- Bottom right
     y2     : Natural; -- Bottom right
-    color  : color_t;
+    color  : fb_color_t;
     filled : Natural;
     error  : OUT Integer);
 
   PRAGMA Import(C, Rectangle, "FBGL_rectangle");
 
   PROCEDURE Circle
-   (handle : handle_t;
+   (fb     : fb_handle_t;
     x      : Natural; -- Center of the circle
     y      : Natural; -- Center of the circle
     r      : Natural; -- Radius of the circle
-    color  : color_t;
+    color  : fb_color_t;
     filled : Natural;
     error  : OUT Integer);
 
@@ -105,8 +105,8 @@ PACKAGE libFBGL IS
 
 PRIVATE
 
-  TYPE handle_t IS NEW System.Address;
+  TYPE fb_handle_t IS NEW System.Address;
 
-  NullHandle : CONSTANT handle_t := handle_t(System.Null_Address);
+  NullHandle : CONSTANT fb_handle_t := fb_handle_t(System.Null_Address);
 
 END libFBGL;

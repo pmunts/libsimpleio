@@ -34,7 +34,7 @@
 
 #include "libfbgl.h"
 
-void FBGL_initialize(const char *fbname, void **handle, int32_t *error)
+void FBGL_initialize(const char *fbname, void **fb, int32_t *error)
 {
   assert(error != NULL);
 
@@ -47,23 +47,23 @@ void FBGL_initialize(const char *fbname, void **handle, int32_t *error)
     return;
   }
 
-  if (handle == NULL)
+  if (fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  *handle = malloc(sizeof(fbgl_t));
+  *fb = malloc(sizeof(fbgl_t));
 
-  if (*handle == NULL)
+  if (*fb == NULL)
   {
     *error = errno;
     ERRORMSG("malloc() failed", *error, __LINE__ - 5);
     return;
   }
 
-  if (fbgl_init(fbname, *handle))
+  if (fbgl_init(fbname, *fb))
   {
     *error = errno;
     ERRORMSG("fbgl_init() failed", *error, __LINE__ - 3);
@@ -73,83 +73,83 @@ void FBGL_initialize(const char *fbname, void **handle, int32_t *error)
   *error = 0;
 }
 
-void FBGL_destroy(void **handle, int32_t *error)
+void FBGL_destroy(void **fb, int32_t *error)
 {
   assert(error != NULL);
 
   // Validate parameters
 
-  if (handle == NULL)
+  if (fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  if (*handle == NULL)
+  if (*fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("*handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("*fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  fbgl_destroy(*handle);
-  free(*handle);
-  *handle = NULL;
+  fbgl_destroy(*fb);
+  free(*fb);
+  *fb = NULL;
   *error  = 0;
 }
 
-void FBGL_dimensions(void *handle, uint32_t *width, uint32_t *height,
+void FBGL_dimensions(void *fb, uint32_t *width, uint32_t *height,
   int32_t *error)
 {
   assert(error != NULL);
 
   // Validate parameters
 
-  if (handle == NULL)
+  if (fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  *width  = fb_get_width(handle);
-  *height = fb_get_height(handle);
+  *width  = fb_get_width(fb);
+  *height = fb_get_height(fb);
   *error  = 0;
 }
 
-void FBGL_fill(void *handle, uint32_t color, int32_t *error)
+void FBGL_fill(void *fb, uint32_t color, int32_t *error)
 {
   assert(error != NULL);
 
   // Validate parameters
 
-  if (handle == NULL)
+  if (fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  fbgl_set_bg(handle, color);
+  fbgl_set_bg(fb, color);
   *error = 0;
 }
 
-void FBGL_pixel(void *handle, uint32_t x, uint32_t y, uint32_t color,
+void FBGL_pixel(void *fb, uint32_t x, uint32_t y, uint32_t color,
   int32_t *error)
 {
   assert(error != NULL);
 
   // Validate parameters
 
-  if (handle == NULL)
+  if (fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  fbgl_t *fb = handle;
+  fbgl_t *fb = fb;
 
   if (x >= fb->width)
   {
@@ -165,25 +165,25 @@ void FBGL_pixel(void *handle, uint32_t x, uint32_t y, uint32_t color,
     return;
   }
 
-  fbgl_put_pixel(x, y, color, handle);
+  fbgl_put_pixel(x, y, color, fb);
   *error = 0;
 }
 
-void FBGL_line(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
+void FBGL_line(void *fb, uint32_t x1, uint32_t y1, uint32_t x2,
   uint32_t y2, uint32_t color, int32_t *error)
 {
   assert(error != NULL);
 
   // Validate parameters
 
-  if (handle == NULL)
+  if (fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  fbgl_t *fb = handle;
+  fbgl_t *fb = fb;
 
   if (x1 >= fb->width)
   {
@@ -216,25 +216,25 @@ void FBGL_line(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
   const fbgl_point_t start = { x1, y1 };
   const fbgl_point_t end   = { x2, y2 };
 
-  fbgl_draw_line(start, end, color, handle);
+  fbgl_draw_line(start, end, color, fb);
   *error = 0;
 }
 
-void FBGL_rectangle(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
+void FBGL_rectangle(void *fb, uint32_t x1, uint32_t y1, uint32_t x2,
   uint32_t y2, uint32_t color, uint32_t filled, int32_t *error)
 {
   assert(error != NULL);
 
   // Validate parameters
 
-  if (handle == NULL)
+  if (fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  fbgl_t *fb = handle;
+  fbgl_t *fb = fb;
 
   if (x1 >= fb->width)
   {
@@ -282,28 +282,28 @@ void FBGL_rectangle(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
   const fbgl_point_t bottom_right = { x2, y2 };
 
   if (filled)
-    fbgl_draw_rectangle_filled(top_left, bottom_right, color, handle);
+    fbgl_draw_rectangle_filled(top_left, bottom_right, color, fb);
   else
-    fbgl_draw_rectangle_outline(top_left, bottom_right, color, handle);
+    fbgl_draw_rectangle_outline(top_left, bottom_right, color, fb);
 
   *error = 0;
 }
 
-void FBGL_circle(void *handle, uint32_t x, uint32_t y, uint32_t r,
+void FBGL_circle(void *fb, uint32_t x, uint32_t y, uint32_t r,
   uint32_t color, uint32_t filled, int32_t *error)
 {
   assert(error != NULL);
 
   // Validate parameters
 
-  if (handle == NULL)
+  if (fb == NULL)
   {
     *error = EINVAL;
-    ERRORMSG("handle argument is NULL", *error, __LINE__ - 3);
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
     return;
   }
 
-  fbgl_t *fb = handle;
+  fbgl_t *fb = fb;
 
   if (x >= fb->width)
   {
@@ -335,10 +335,9 @@ void FBGL_circle(void *handle, uint32_t x, uint32_t y, uint32_t r,
   }
 
   if (filled)
-    fbgl_draw_circle_filled(x, y, r, color, handle);
+    fbgl_draw_circle_filled(x, y, r, color, fb);
   else
-    fbgl_draw_circle_outline(x, y, r, color, handle);
+    fbgl_draw_circle_outline(x, y, r, color, fb);
 
   *error = 0;
 }
-

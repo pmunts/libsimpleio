@@ -46,7 +46,7 @@ PACKAGE FBGL IS
 
   -- Fill screen with a color
 
-  PROCEDURE Fill(Self : Screen; color : libFBGL.color_t);
+  PROCEDURE Fill(Self : Screen; color : libFBGL.fb_color_t);
 
   -- Draw a dot (e.g. a single pixel)
 
@@ -54,7 +54,7 @@ PACKAGE FBGL IS
    (Self   : Screen;
     x      : Natural;
     y      : Natural;
-    color  : libFBGL.color_t);
+    color  : libFBGL.fb_color_t);
 
   -- Draw a line
 
@@ -64,7 +64,7 @@ PACKAGE FBGL IS
     y1    : Natural;
     x2    : Natural;
     y2    : Natural;
-    color : libFBGL.color_t);
+    color : libFBGL.fb_color_t);
 
   -- Draw a rectangle
 
@@ -74,7 +74,7 @@ PACKAGE FBGL IS
     y1    : Natural; -- Top left
     x2    : Natural; -- Bottom right
     y2    : Natural; -- Bottom right
-    color : libFBGL.color_t;
+    color : libFBGL.fb_color_t;
     fill  : Filling := Outline);
 
   -- Draw a circle
@@ -84,15 +84,15 @@ PACKAGE FBGL IS
     x     : Natural; -- Center of the circle
     y     : Natural; -- Center of the circle
     r     : Natural; -- Radius of the circle
-    color : libFBGL.color_t;
+    color : libFBGL.fb_color_t;
     fill  : Filling := Outline);
 
 PRIVATE
 
   TYPE Screen IS TAGGED RECORD
-    myhandle : libFBGL.handle_t := libFBGL.NullHandle;
-    mywidth  : Natural          := 0;
-    myheight : Natural          := 0;
+    myhandle : libFBGL.fb_handle_t := libFBGL.NullHandle;
+    mywidth  : Natural             := 0;
+    myheight : Natural             := 0;
   END RECORD;
 
   Destroyed : CONSTANT Screen := Screen'(libFBGL.NullHandle, 0, 0);

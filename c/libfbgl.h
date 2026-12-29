@@ -27,25 +27,25 @@
 
 _BEGIN_STD_C
 
-extern void FBGL_initialize(const char *fbname, void **handle, int32_t *error);
+extern void FBGL_initialize(const char *fbname, void **fb, int32_t *error);
 
-extern void FBGL_destroy(void **handle, int32_t *error);
+extern void FBGL_destroy(void **fb, int32_t *error);
 
-extern void FBGL_dimensions(void *handle, uint32_t *width, uint32_t *height,
+extern void FBGL_dimensions(void *fb, uint32_t *width, uint32_t *height,
   int32_t *error);
 
-extern void FBGL_fill(void *handle, uint32_t color, int32_t *error);
+extern void FBGL_fill(void *fb, uint32_t color, int32_t *error);
 
-extern void FBGL_pixel(void *handle, uint32_t x, uint32_t y, uint32_t color,
+extern void FBGL_pixel(void *fb, uint32_t x, uint32_t y, uint32_t color,
   int32_t *errro);
 
-extern void FBGL_line(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
+extern void FBGL_line(void *fb, uint32_t x1, uint32_t y1, uint32_t x2,
   uint32_t y2, uint32_t color, int32_t *error);
 
-extern void FBGL_rectangle(void *handle, uint32_t x1, uint32_t y1, uint32_t x2,
+extern void FBGL_rectangle(void *fb, uint32_t x1, uint32_t y1, uint32_t x2,
   uint32_t y2, uint32_t color, uint32_t filled, int32_t *error);
 
-extern void FBGL_circle(void *handle, uint32_t x, uint32_t y, uint32_t r,
+extern void FBGL_circle(void *fb, uint32_t x, uint32_t y, uint32_t r,
   uint32_t color, uint32_t filled, int32_t *error);
 
 _END_STD_C

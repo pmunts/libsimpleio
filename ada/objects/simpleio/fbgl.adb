@@ -83,7 +83,7 @@ PACKAGE BODY FBGL IS
 
   -- Fill screen with a color
 
-  PROCEDURE Fill(Self : Screen; color : libFBGL.color_t) IS
+  PROCEDURE Fill(Self : Screen; color : libFBGL.fb_color_t) IS
 
     error : Integer;
 
@@ -102,7 +102,7 @@ PACKAGE BODY FBGL IS
    (Self  : Screen;
     x     : Natural;
     y     : Natural;
-    color : libFBGL.color_t) IS
+    color : libFBGL.fb_color_t) IS
 
     error : Integer;
 
@@ -123,7 +123,7 @@ PACKAGE BODY FBGL IS
     y1    : Natural;
     x2    : Natural;
     y2    : Natural;
-    color : libFBGL.color_t) IS
+    color : libFBGL.fb_color_t) IS
 
     error : Integer;
 
@@ -144,7 +144,7 @@ PACKAGE BODY FBGL IS
     y1    : Natural; -- Top left
     x2    : Natural; -- Bottom right
     y2    : Natural; -- Bottom right
-    color : libFBGL.color_t;
+    color : libFBGL.fb_color_t;
     fill  : Filling := Outline) IS
 
     error : Integer;
@@ -166,7 +166,7 @@ PACKAGE BODY FBGL IS
     x     : Natural; -- Center of the circle
     y     : Natural; -- Center of the circle
     r     : Natural; -- Radius of the circle
-    color : libFBGL.color_t;
+    color : libFBGL.fb_color_t;
     fill  : Filling := Outline) IS
 
     error : Integer;
