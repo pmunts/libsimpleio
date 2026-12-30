@@ -35,7 +35,7 @@ BEGIN
   Put_Line("Frame Buffer Graphics Library Test");
   New_Line;
 
-  screen.Initialize("/dev/fb0", "/usr/share/consolefonts/defaultfont.psf");
+  screen.Initialize("/dev/fb0");
 
   Put_Line("Screen width: " & screen.Width'Image);
   Put_Line("Screen height:" & screen.Height'Image);

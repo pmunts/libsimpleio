@@ -63,6 +63,8 @@ extern void FBGL_unload_font(void **font, int32_t *error);
 extern void FBGL_text(void *fb, void *font, const char *text, int32_t x,
   int32_t y, uint32_t color, int32_t *error);
 
+extern const void * const FBGL_default_font;
+
 _END_STD_C
 
 #endif

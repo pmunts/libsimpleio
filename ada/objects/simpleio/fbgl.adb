@@ -25,7 +25,33 @@ WITH errno;
 
 PACKAGE BODY FBGL IS
 
-  -- Initialize a framebuffer screen object
+  -- Initialize a framebuffer screen object using compiled in default font
+
+  PROCEDURE Initialize
+   (Self     : OUT Screen;
+    fbname   : String) IS
+
+    error  : Integer;
+
+  BEGIN
+    libFBGL.Initialize(fbname & ASCII.NUL, Self.myfb, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Initialize failed, " &
+        errno.strerror(error);
+    END IF;
+
+    libFBGL.Dimensions(Self.myfb, Self.mywidth, Self.myheight, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Dimensions failed, " &
+        errno.strerror(error);
+    END IF;
+
+    Self.myfont := libFBGL.DefaultFont;
+  END Initialize;
+
+  -- Initialize a framebuffer screen object loading default font from file
 
   PROCEDURE Initialize
    (Self     : OUT Screen;
@@ -270,7 +296,7 @@ PACKAGE BODY FBGL IS
     END IF;
   END Texture;
 
-  -- Write text to screen
+  -- Write text to screen using default font
 
   PROCEDURE Put
    (Self     : Screen;
@@ -283,6 +309,27 @@ PACKAGE BODY FBGL IS
 
   BEGIN
     libFBGL.Text(Self.myfb, Self.myfont, text & ASCII.NUL, x, y, color, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Text failed, " &
+        errno.strerror(error);
+    END IF;
+  END Put;
+
+  -- Write text to screen using explicit font
+
+  PROCEDURE Put
+   (Self     : Screen;
+    x        : Natural;
+    y        : Natural;
+    color    : libFBGL.fb_color_t;
+    font     : libFBGL.font_handle_t;
+    text     : String) IS
+
+    error : Integer;
+
+  BEGIN
+    libFBGL.Text(Self.myfb, font, text & ASCII.NUL, x, y, color, error);
 
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGL.Text failed, " &

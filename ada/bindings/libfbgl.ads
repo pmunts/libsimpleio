@@ -150,6 +150,10 @@ PACKAGE libFBGL IS
 
   PRAGMA Import(C, Text, "FBGL_text");
 
+  DefaultFont : CONSTANT font_handle_t;
+
+  PRAGMA Import(C, DefaultFont, "FBGL_default_font");
+
 PRIVATE
 
   TYPE fb_handle_t   IS NEW System.Address;

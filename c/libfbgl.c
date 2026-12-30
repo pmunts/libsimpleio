@@ -503,3 +503,5 @@ void FBGL_text(void *fb, void *font, const char *text, int32_t x,
   fbgl_render_psf1_text(fb, font, text, x, y, color);
   *error = 0;
 }
+
+#include "fbgldefaultfont.inc"

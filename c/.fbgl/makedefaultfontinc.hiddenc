@@ -1,0 +1,111 @@
+// Copyright (C)2026, Philip Munts dba Munts Technologies.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are met:
+//
+// * Redistributions of source code must retain the above copyright notice,
+//   this list of conditions and the following disclaimer.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+// AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+// ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+// LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+// CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+// SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+// INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+// CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+// ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+// POSSIBILITY OF SUCH DAMAGE.
+
+#include <errno.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+#include "../fbgl.inc"
+
+#define FBGL_IMPLEMENTATION
+
+void main(int argc, char *argv[])
+{
+  if (argc != 2)
+  {
+    fprintf(stderr, "\nUsage: %s <fontname>\n\n", argv[0]);
+    exit(1);
+  }
+
+  char cmdbuf[4096];
+  memset(cmdbuf, 0, sizeof(cmdbuf));
+
+  snprintf(cmdbuf, sizeof(cmdbuf)-1, "zcat /usr/share/consolefonts/%s.psf.gz >font.psf", argv[1]);
+  system(cmdbuf);
+
+  fbgl_psf1_font_t *font = fbgl_load_psf1_font("font.psf");
+
+  if (font == NULL)
+  {
+    fprintf(stderr, "ERROR: fbgl_load_psf1_font() failed, %s\n", strerror(errno));
+    unlink("font.psf");
+    exit(1);
+  }
+
+  const size_t databytes = font->glyph_count * font->char_height;
+
+  fprintf(stderr, "magic:       %02X %02X\n", font->magic[0], font->magic[1]);
+  fprintf(stderr, "mode:        %d\n", font->mode);
+  fprintf(stderr, "char_height: %d\n", font->char_height);
+  fprintf(stderr, "glyph_count: %d\n", font->glyph_count);
+  fprintf(stderr, "char_width:  %d\n\n", font->char_width);
+
+  FILE *dst = fopen("../fbgldefaultfont.inc", "w");
+
+  fprintf(dst, "// Generated from /usr/share/consolefonts/%s.psf.gz\n\n", argv[1]);
+
+  fprintf(dst, "// Copyright (C)2026, Philip Munts dba Munts Technologies.\n");
+  fprintf(dst, "//\n");
+  fprintf(dst, "// Redistribution and use in source and binary forms, with or without\n");
+  fprintf(dst, "// modification, are permitted provided that the following conditions are met:\n");
+  fprintf(dst, "//\n");
+  fprintf(dst, "// * Redistributions of source code must retain the above copyright notice,\n");
+  fprintf(dst, "//   this list of conditions and the following disclaimer.\n");
+  fprintf(dst, "//\n");
+  fprintf(dst, "// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\n");
+  fprintf(dst, "// AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\n");
+  fprintf(dst, "// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE\n");
+  fprintf(dst, "// ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE\n");
+  fprintf(dst, "// LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR\n");
+  fprintf(dst, "// CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF\n");
+  fprintf(dst, "// SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS\n");
+  fprintf(dst, "// INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN\n");
+  fprintf(dst, "// CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)\n");
+  fprintf(dst, "// ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE\n");
+  fprintf(dst, "// POSSIBILITY OF SUCH DAMAGE.\n\n");
+
+  fprintf(dst, "static const uint8_t defaultfontdata[] =\n{\n");
+  for (int i = 0; i< databytes; i++)
+  {
+    if (i % 15 == 0) fprintf(dst, "  ");
+    fprintf(dst, "0x%02X,", font->glyphs[i]);
+    if (i % 15 == 14) fprintf(dst, "\n");
+  }
+  fprintf(dst, "\n  };\n\n");
+
+  fprintf(dst, "static const fbgl_psf1_font_t defaultfontstruct =\n");
+  fprintf(dst, "{\n");
+  fprintf(dst, "  { %02X, %02X },\n", font->magic[0], font->magic[1]);
+  fprintf(dst, "  %d,\n", font->mode);
+  fprintf(dst, "  %d,\n", font->char_height);
+  fprintf(dst, "  (const uint8_t *) &defaultfontdata,\n");
+  fprintf(dst, "  %d,\n", font->glyph_count);
+  fprintf(dst, "  %d\n", font->char_width);
+  fprintf(dst, "};\n\n");
+
+  fprintf(dst, "const void * const FBGL_default_font = &defaultfontstruct;\n");
+  fclose(dst);
+  unlink("font.psf");
+
+}

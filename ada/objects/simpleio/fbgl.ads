@@ -31,7 +31,13 @@ PACKAGE FBGL IS
 
   TYPE Filling IS (Outline, Filled);
 
-  -- Initialize a framebuffer screen object
+  -- Initialize a framebuffer screen object using compiled in default font
+
+  PROCEDURE Initialize
+   (Self     : OUT Screen;
+    fbname   : String);
+
+  -- Initialize a framebuffer screen object loading default font from file
 
   PROCEDURE Initialize
    (Self     : OUT Screen;
@@ -124,13 +130,23 @@ PACKAGE FBGL IS
     x        : Natural;  -- Top left corner
     y        : Natural); -- Top left corner
 
-  -- Write text to screen
+  -- Write text to screen using default font
 
   PROCEDURE Put
    (Self     : Screen;
     x        : Natural;
     y        : Natural;
     color    : libFBGL.fb_color_t;
+    text     : String);
+
+  -- Write text to screen using explicit font
+
+  PROCEDURE Put
+   (Self     : Screen;
+    x        : Natural;
+    y        : Natural;
+    color    : libFBGL.fb_color_t;
+    font     : libFBGL.font_handle_t;
     text     : String);
 
 PRIVATE
