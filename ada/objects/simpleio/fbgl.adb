@@ -27,15 +27,14 @@ PACKAGE BODY FBGL IS
 
   -- Initialize a framebuffer screen object
 
-  PROCEDURE Initialize(Self : IN OUT Screen; fbname : String) IS
+  PROCEDURE Initialize
+   (Self     : OUT Screen;
+    fbname   : String;
+    fontfile : String) IS
 
     error  : Integer;
 
   BEGIN
-    IF Self /= Destroyed THEN
-      RAISE FBGL.Error WITH "Self is not Destroyed";
-    END IF;
-
     libFBGL.Initialize(fbname & ASCII.NUL, Self.myfb, error);
 
     IF error /= 0 THEN
@@ -49,24 +48,14 @@ PACKAGE BODY FBGL IS
       RAISE FBGL.Error WITH "libFBGL.Dimensions failed, " &
         errno.strerror(error);
     END IF;
-  END Initialize;
 
-  -- Destroy a framebuffer screen object
-
-  PROCEDURE Destroy(Self : IN OUT Screen) IS
-
-    error : Integer;
-
-  BEGIN
-    libFBGL.Destroy(Self.myfb, error);
+    libFBGL.Font_Load(fontfile & ASCII.NUL, Self.myfont, error);
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Destroy failed, " &
+      RAISE FBGL.Error WITH "libFBGL.Font_Load failed, " &
         errno.strerror(error);
     END IF;
-
-    Self := Destroyed;
-  END Destroy;
+  END Initialize;
 
   -- Get physical screen width
 
@@ -84,9 +73,19 @@ PACKAGE BODY FBGL IS
     RETURN Self.myheight;
   END Height;
 
+  -- Clear screen
+
+  PROCEDURE Clear(Self : Screen) IS
+
+  BEGIN
+    Self.Fill(16#00000000#);
+  END Clear;
+
   -- Fill screen with a color
 
-  PROCEDURE Fill(Self : Screen; color : libFBGL.fb_color_t) IS
+  PROCEDURE Fill
+   (Self     : Screen;
+    color    : libFBGL.fb_color_t) IS
 
     error : Integer;
 
@@ -102,10 +101,10 @@ PACKAGE BODY FBGL IS
   -- Draw a dot (e.g. a single pixel)
 
   PROCEDURE Dot
-   (Self  : Screen;
-    x     : Natural;
-    y     : Natural;
-    color : libFBGL.fb_color_t) IS
+   (Self     : Screen;
+    x        : Natural;
+    y        : Natural;
+    color    : libFBGL.fb_color_t) IS
 
     error : Integer;
 
@@ -121,12 +120,12 @@ PACKAGE BODY FBGL IS
   -- Draw a line
 
   PROCEDURE Line
-   (Self  : Screen;
-    x1    : Natural;
-    y1    : Natural;
-    x2    : Natural;
-    y2    : Natural;
-    color : libFBGL.fb_color_t) IS
+   (Self     : Screen;
+    x1       : Natural;
+    y1       : Natural;
+    x2       : Natural;
+    y2       : Natural;
+    color    : libFBGL.fb_color_t) IS
 
     error : Integer;
 
@@ -142,13 +141,13 @@ PACKAGE BODY FBGL IS
   -- Draw a rectangle
 
   PROCEDURE Rectangle
-   (Self  : Screen;
-    x1    : Natural; -- Top left corner
-    y1    : Natural; -- Top left corner
-    x2    : Natural; -- Bottom right corner
-    y2    : Natural; -- Bottom right corner
-    color : libFBGL.fb_color_t;
-    fill  : Filling := Outline) IS
+   (Self     : Screen;
+    x1       : Natural; -- Top left corner
+    y1       : Natural; -- Top left corner
+    x2       : Natural; -- Bottom right corner
+    y2       : Natural; -- Bottom right corner
+    color    : libFBGL.fb_color_t;
+    fill     : Filling := Outline) IS
 
     error : Integer;
 
@@ -165,12 +164,12 @@ PACKAGE BODY FBGL IS
   -- Draw a circle
 
   PROCEDURE Circle
-   (Self  : Screen;
-    x     : Natural; -- Center of the circle
-    y     : Natural; -- Center of the circle
-    r     : Natural; -- Radius of the circle
-    color : libFBGL.fb_color_t;
-    fill  : Filling := Outline) IS
+   (Self     : Screen;
+    x        : Natural; -- Center of the circle
+    y        : Natural; -- Center of the circle
+    r        : Natural; -- Radius of the circle
+    color    : libFBGL.fb_color_t;
+    fill     : Filling := Outline) IS
 
     error : Integer;
 
@@ -270,5 +269,25 @@ PACKAGE BODY FBGL IS
         errno.strerror(error);
     END IF;
   END Texture;
+
+  -- Write text to screen
+
+  PROCEDURE Put
+   (Self     : Screen;
+    x        : Natural;
+    y        : Natural;
+    color    : libFBGL.fb_color_t;
+    text     : String) IS
+
+    error : Integer;
+
+  BEGIN
+    libFBGL.Text(Self.myfb, Self.myfont, text & ASCII.NUL, x, y, color, error);
+
+    IF error /= 0 THEN
+      RAISE FBGL.Error WITH "libFBGL.Text failed, " &
+        errno.strerror(error);
+    END IF;
+  END Put;
 
 END FBGL;

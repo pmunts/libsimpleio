@@ -33,11 +33,10 @@ PACKAGE FBGL IS
 
   -- Initialize a framebuffer screen object
 
-  PROCEDURE Initialize(Self : IN OUT Screen; fbname : String);
-
-  -- Destroy a framebuffer screen object
-
-  PROCEDURE Destroy(Self : IN OUT Screen);
+  PROCEDURE Initialize
+   (Self     : OUT Screen;
+    fbname   : String;
+    fontfile : String);
 
   -- Get physical screen width
 
@@ -47,48 +46,54 @@ PACKAGE FBGL IS
 
   FUNCTION Height(Self : Screen) RETURN Natural;
 
+  -- Clear screen
+
+  PROCEDURE Clear(Self : Screen);
+
   -- Fill screen with a color
 
-  PROCEDURE Fill(Self : Screen; color : libFBGL.fb_color_t);
+  PROCEDURE Fill
+   (Self     : Screen;
+    color    : libFBGL.fb_color_t);
 
   -- Draw a dot (e.g. a single pixel)
 
   PROCEDURE Dot
-   (Self   : Screen;
-    x      : Natural;
-    y      : Natural;
-    color  : libFBGL.fb_color_t);
+   (Self     : Screen;
+    x        : Natural;
+    y        : Natural;
+    color    : libFBGL.fb_color_t);
 
   -- Draw a line
 
   PROCEDURE Line
-   (Self  : Screen;
-    x1    : Natural;
-    y1    : Natural;
-    x2    : Natural;
-    y2    : Natural;
-    color : libFBGL.fb_color_t);
+   (Self     : Screen;
+    x1       : Natural;
+    y1       : Natural;
+    x2       : Natural;
+    y2       : Natural;
+    color    : libFBGL.fb_color_t);
 
   -- Draw a rectangle
 
   PROCEDURE Rectangle
-   (Self  : Screen;
-    x1    : Natural; -- Top left corner
-    y1    : Natural; -- Top left corner
-    x2    : Natural; -- Bottom right corner
-    y2    : Natural; -- Bottom right corner
-    color : libFBGL.fb_color_t;
-    fill  : Filling := Outline);
+   (Self     : Screen;
+    x1       : Natural; -- Top left corner
+    y1       : Natural; -- Top left corner
+    x2       : Natural; -- Bottom right corner
+    y2       : Natural; -- Bottom right corner
+    color    : libFBGL.fb_color_t;
+    fill     : Filling := Outline);
 
   -- Draw a circle
 
   PROCEDURE Circle
-   (Self  : Screen;
-    x     : Natural; -- Center of the circle
-    y     : Natural; -- Center of the circle
-    r     : Natural; -- Radius of the circle
-    color : libFBGL.fb_color_t;
-    fill  : Filling := Outline);
+   (Self     : Screen;
+    x        : Natural; -- Center of the circle
+    y        : Natural; -- Center of the circle
+    r        : Natural; -- Radius of the circle
+    color    : libFBGL.fb_color_t;
+    fill     : Filling := Outline);
 
   -- Load a texture image file (.tga) into memory
 
@@ -119,13 +124,22 @@ PACKAGE FBGL IS
     x        : Natural;  -- Top left corner
     y        : Natural); -- Top left corner
 
+  -- Write text to screen
+
+  PROCEDURE Put
+   (Self     : Screen;
+    x        : Natural;
+    y        : Natural;
+    color    : libFBGL.fb_color_t;
+    text     : String);
+
 PRIVATE
 
   TYPE Screen IS TAGGED RECORD
-    myfb     : libFBGL.fb_handle_t := libFBGL.NullFB;
-    mywidth  : Natural             := 0;
-    myheight : Natural             := 0;
+    myfb     : libFBGL.fb_handle_t;
+    myfont   : libFBGL.font_handle_t;
+    mywidth  : Natural;
+    myheight : Natural;
   END RECORD;
 
-  Destroyed : CONSTANT Screen := Screen'(libFBGL.NullFB, 0, 0);
 END FBGL;

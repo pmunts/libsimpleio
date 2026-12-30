@@ -334,7 +334,7 @@ void FBGL_circle(void *fb, uint32_t x, uint32_t y, uint32_t r,
   *error = 0;
 }
 
-void FBGL_texture_load(const char *filename, void **texture,
+void FBGL_load_texture(const char *filename, void **texture,
   int32_t *error)
 {
   assert(error != NULL);
@@ -367,7 +367,7 @@ void FBGL_texture_load(const char *filename, void **texture,
   *error = 0;
 }
 
-void FBGL_texture_unload(void **texture, int32_t *error)
+void FBGL_unload_texture(void **texture, int32_t *error)
 {
   assert(error != NULL);
 
@@ -414,5 +414,92 @@ void FBGL_texture(void *fb, void *texture, uint32_t x, uint32_t y,
   }
 
   fbgl_draw_texture(fb, texture, x, y);
+  *error = 0;
+}
+
+void FBGL_load_font(const char *filename, void **font, int32_t *error)
+{
+  assert(error != NULL);
+
+  // Validate parameters
+
+  if (filename == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("username argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (font == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("font argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  *font = fbgl_load_psf1_font(filename);
+
+  if (*font == NULL)
+  {
+    *error = errno;
+    ERRORMSG("fbgl_load_psf1_font() failed", *error, __LINE__ - 5);
+    return;
+  }
+
+  *error = 0;
+}
+
+void FBGL_unload_font(void **font, int32_t *error)
+{
+  assert(error != NULL);
+
+  // Validate parameters
+
+  if (font == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("font argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (*font == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("*font argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  fbgl_destroy_psf1_font(*font);
+  *font  = NULL;
+  *error = 0;
+}
+
+void FBGL_text(void *fb, void *font, const char *text, int32_t x,
+  int32_t y, uint32_t color, int32_t *error)
+{
+  // Validate parameters
+
+  if (fb == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("fb argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (font == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("font argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  if (text == NULL)
+  {
+    *error = EINVAL;
+    ERRORMSG("text argument is NULL", *error, __LINE__ - 3);
+    return;
+  }
+
+  fbgl_render_psf1_text(fb, font, text, x, y, color);
   *error = 0;
 }

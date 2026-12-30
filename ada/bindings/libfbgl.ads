@@ -28,11 +28,10 @@ PRIVATE WITH System;
 PACKAGE libFBGL IS
   PRAGMA Link_With("-lsimpleio");
 
-  TYPE fb_handle_t  IS PRIVATE;
-  TYPE tga_handle_t IS PRIVATE;
-  TYPE fb_color_t   IS MOD 2**32;
-
-  NullFB : CONSTANT fb_handle_t;
+  TYPE fb_handle_t   IS PRIVATE;
+  TYPE font_handle_t IS PRIVATE;
+  TYPE tga_handle_t  IS PRIVATE;
+  TYPE fb_color_t    IS MOD 2**32;
 
   PROCEDURE Initialize
    (fbname   : String;
@@ -110,13 +109,13 @@ PACKAGE libFBGL IS
     texture  : OUT tga_handle_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Texture_Load, "FBGL_texture_load");
+  PRAGMA Import(C, Texture_Load, "FBGL_load_texture");
 
   PROCEDURE Texture_Unload
    (texture  : IN OUT tga_handle_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Texture_Unload, "FBGL_texture_unload");
+  PRAGMA Import(C, Texture_Unload, "FBGL_unload_texture");
 
   PROCEDURE Texture
    (fb       : fb_handle_t;
@@ -127,11 +126,34 @@ PACKAGE libFBGL IS
 
   PRAGMA Import(C, Texture, "FBGL_texture");
 
+  PROCEDURE Font_Load
+   (filename : String;
+    font     : OUT font_handle_t;
+    error    : OUT Integer);
+
+  PRAGMA Import(C, Font_Load, "FBGL_load_font");
+
+  PROCEDURE Font_Unload
+   (font     : IN OUT font_handle_t;
+    error    : OUT Integer);
+
+  PRAGMA Import(C, Font_Unload, "FBGL_unload_font");
+
+  PROCEDURE Text
+   (fb       : fb_handle_t;
+    font     : font_handle_t;
+    text     : String;
+    x        : Natural;
+    y        : Natural;
+    color    : fb_color_t;
+    error    : OUT Integer);
+
+  PRAGMA Import(C, Text, "FBGL_text");
+
 PRIVATE
 
-  TYPE fb_handle_t  IS NEW System.Address;
-  TYPE tga_handle_t IS NEW System.Address;
-
-  NullFB  : CONSTANT fb_handle_t  := fb_handle_t(System.Null_Address);
+  TYPE fb_handle_t   IS NEW System.Address;
+  TYPE font_handle_t IS NEW System.Address;
+  TYPE tga_handle_t  IS NEW System.Address;
 
 END libFBGL;

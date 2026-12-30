@@ -48,13 +48,20 @@ extern void FBGL_rectangle(void *fb, uint32_t x1, uint32_t y1, uint32_t x2,
 extern void FBGL_circle(void *fb, uint32_t x, uint32_t y, uint32_t r,
   uint32_t color, uint32_t filled, int32_t *error);
 
-extern void FBGL_texture_load(const char *filename, void **texture,
+extern void FBGL_load_texture(const char *filename, void **texture,
   int32_t *error);
 
-extern void FBGL_texture_unload(void **texture, int32_t *error);
+extern void FBGL_unload_texture(void **texture, int32_t *error);
 
 extern void FBGA_texture(void *fb, void *texture, uint32_t x, uint32_t y,
   int32_t *error);
+
+extern void FBGL_load_font(const char *filename, void **font, int32_t *error);
+
+extern void FBGL_unload_font(void **font, int32_t *error);
+
+extern void FBGL_text(void *fb, void *font, const char *text, int32_t x,
+  int32_t y, uint32_t color, int32_t *error);
 
 _END_STD_C
 
