@@ -46,7 +46,7 @@
 #include <time.h>
 #include <unistd.h>
 
-#ifdef USE_16_BIT
+#ifdef FBGL_16BITPIXELS
 #define PIXEL uint16_t
 #define TO_PIXEL(c) (/*R:*/((((c>>16)&0xFF) * 32 / 256)<<11) | /*G:*/((((c>>8)&0xFF) * 64 / 256)<<5)  | /*B:*/ (((c)&0xFF)) * 32 / 256 )
 #else
