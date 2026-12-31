@@ -28,10 +28,10 @@
 #include <unistd.h>
 
 #define FBGL_IMPLEMENTATION
+#define FBGL_16BITPIXELS
 
 #include "fbgl.inc"
 #include "macros.inc"
-
 #include "libfbgl.h"
 
 void FBGL_initialize(const char *fbname, void **fb, int32_t *error)
