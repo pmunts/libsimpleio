@@ -46,6 +46,14 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifdef USE_16_BIT
+#define PIXEL uint16_t
+#define TO_PIXEL(c) (/*R:*/((((c>>16)&0xFF) * 32 / 256)<<11) | /*G:*/((((c>>8)&0xFF) * 64 / 256)<<5)  | /*B:*/ (((c)&0xFF)) * 32 / 256 )
+#else
+#define PIXEL uint32_t
+#define TO_PIXEL(c) (c)
+#endif
+
 /**
  * Structs
  */
@@ -54,7 +62,7 @@ typedef struct fbgl {
 	int32_t height;
 	int32_t fd;
 	uint32_t screen_size;
-	uint32_t *pixels;
+	PIXEL *pixels;
 	struct fb_var_screeninfo vinfo; // Variable screen information
 	struct fb_fix_screeninfo finfo; // Fixed screen information
 } fbgl_t;
@@ -138,7 +146,7 @@ void fbgl_draw_line(fbgl_point_t x, fbgl_point_t y, uint32_t color, fbgl_t *fb);
 /**
  * Access framebuffer data methods
  */
-uint32_t *fb_get_data(fbgl_t const *fb);
+PIXEL *fb_get_data(fbgl_t const *fb);
 uint32_t fb_get_width(fbgl_t const *fb);
 uint32_t fb_get_height(fbgl_t const *fb);
 
@@ -290,7 +298,7 @@ int fbgl_init(const char *device, fbgl_t *fb)
 	fb->screen_size = fb->finfo.smem_len;
 
 	// Map framebuffer to memory
-	fb->pixels = (uint32_t *)mmap(NULL, fb->screen_size,
+	fb->pixels = (PIXEL *)mmap(NULL, fb->screen_size,
 				      PROT_READ | PROT_WRITE, MAP_SHARED,
 				      fb->fd, 0);
 	if (fb->pixels == MAP_FAILED) {
@@ -329,7 +337,7 @@ void fbgl_set_bg(fbgl_t *fb, uint32_t color)
 
 	// Fill the entire framebuffer with the specified color
 	for (int32_t i = 0; i < fb->width * fb->height; i++) {
-		fb->pixels[i] = color;
+		fb->pixels[i] = TO_PIXEL(color);
 	}
 }
 
@@ -347,7 +355,7 @@ void fbgl_put_pixel(int x, int y, uint32_t color, fbgl_t *fb)
 #endif // FBGL_VALIDATE_PUT_PIXEL
 
 	const size_t index = y * fb->width + x;
-	fb->pixels[index] = color;
+	fb->pixels[index] = TO_PIXEL(color);
 }
 
 void fbgl_draw_line(fbgl_point_t x, fbgl_point_t y, uint32_t color,
@@ -474,9 +482,9 @@ void fbgl_draw_circle_filled(int x, int y, int radius, uint32_t color,
 		int pixel_offset = (y + yy) * fb->width + row_start;
 		int num_pixels = row_end - row_start + 1;
 
-		uint32_t *row_start_ptr = fb->pixels + pixel_offset;
+		PIXEL *row_start_ptr = fb->pixels + pixel_offset;
 		for (int i = 0; i < num_pixels; ++i) {
-			row_start_ptr[i] = color;
+			row_start_ptr[i] = TO_PIXEL(color);
 		}
 	}
 }
@@ -632,7 +640,7 @@ uint32_t fb_get_height(fbgl_t const *fb)
 	return fb->height;
 }
 
-uint32_t *fb_get_data(fbgl_t const *fb)
+PIXEL *fb_get_data(fbgl_t const *fb)
 {
 	return fb->pixels;
 }
