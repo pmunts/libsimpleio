@@ -59,11 +59,13 @@ PACKAGE BODY Adafruit_TFT_HAT_2_2_Buttons IS
 
   TASK BODY ButtonHandler IS
 
-    epfd   : Integer;
-    fd     : Integer;
-    event  : Integer;
-    handle : Integer;
-    err    : Integer;
+    epfd     : Integer;
+    fd       : Integer;
+    event    : Integer;
+    handle   : Integer;
+    err      : Integer;
+    btnevent : ButtonEvents;
+    btnhist  : ARRAY (ButtonEvents) OF Boolean := (OTHERS => False);
 
   BEGIN
     libEvent.Open(epfd, err);
@@ -95,7 +97,24 @@ PACKAGE BODY Adafruit_TFT_HAT_2_2_Buttons IS
       ELSIF handle NOT IN ButtonRange THEN
         Logging.libsimpleio.Error("ERROR: Unexpected handle value");
       ELSE
-        ButtonEventQueue.Enqueue(results(handle, buttons(handle).Get));
+        btnevent := results(handle, buttons(handle).Get);
+
+        -- Special hack: Ignore each release events that happens before its
+        -- corresponding press event
+
+        CASE btnevent IS
+          WHEN Button17Press|Button22Press|Button23Press|Button27Press =>
+            btnhist(btnevent) := True;
+            ButtonEventQueue.Enqueue(btnevent);
+
+          WHEN Button17Release|Button22Release|Button23Release|Button27Release =>
+            IF btnhist(ButtonEvents'Pred(btnevent)) THEN
+              ButtonEventQueue.Enqueue(btnevent);
+            END IF;
+
+          WHEN NothingHappened =>
+            NULL;
+        END CASE;
       END IF;
     END LOOP;
   END ButtonHandler;
@@ -115,5 +134,13 @@ PACKAGE BODY Adafruit_TFT_HAT_2_2_Buttons IS
 
     RETURN event;
   END Get;
+
+  -- Shut down the background task
+
+  PROCEDURE Shutdown IS
+
+  BEGIN
+    ABORT ButtonHandler;
+  END Shutdown;
 
 END Adafruit_TFT_HAT_2_2_Buttons;

@@ -37,4 +37,8 @@ PACKAGE Adafruit_TFT_HAT_2_2_Buttons IS
 
   FUNCTION Get RETURN ButtonEvents;
 
+  -- Shut down the background task
+
+  PROCEDURE Shutdown;
+
 END Adafruit_TFT_HAT_2_2_Buttons;
