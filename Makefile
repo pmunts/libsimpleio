@@ -65,8 +65,12 @@ compile.done:
 	mkdir obj
 	for F in $(shell find c ada/thirdparty -name '*.c') ; do $(CC) $(CFLAGS) -c -o obj/`basename $$F .c`.o $$F ; done
 	# Differentiate 16-bit and 32-bit libfbgl objects
-	objcopy --prefix-symbols=_16_ obj/libfbgl16.o
-	objcopy --prefix-symbols=_32_ obj/libfbgl32.o
+	nm -g --defined-only obj/libfbgl16.o | awk '{ printf("%s %s_16\n", $$3, $$3); }' >/tmp/libfbgl16.txt
+	objcopy --redefine-syms=/tmp/libfbgl16.txt obj/libfbgl16.o
+	rm /tmp/libfbgl16.txt
+	nm -g --defined-only obj/libfbgl32.o | awk '{ printf("%s %s_32\n", $$3, $$3); }' >/tmp/libfbgl32.txt
+	objcopy --redefine-syms=/tmp/libfbgl32.txt obj/libfbgl32.o
+	rm /tmp/libfbgl32.txt
 	touch $@
 
 # Build libremoteio.so
