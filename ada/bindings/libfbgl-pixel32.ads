@@ -1,5 +1,5 @@
 -- Thin binding to FBGL (https://github.com/lvntky/fbgl) Frame Buffer Graphics
--- Library wrapper subprograms
+-- Library compiled for 32-bit pixels
 
 -- Copyright (C)2026, Philip Munts dba Munts Technologies.
 --
@@ -23,28 +23,21 @@
 
 -- Note: String arguments MUST be terminated by ASCII.NUL.
 
-PRIVATE WITH System;
-
-PACKAGE libFBGL IS
+PACKAGE libFBGL.Pixel32 IS
   PRAGMA Link_With("-lsimpleio");
-
-  TYPE fb_handle_t   IS PRIVATE;
-  TYPE font_handle_t IS PRIVATE;
-  TYPE tga_handle_t  IS PRIVATE;
-  TYPE fb_color_t    IS MOD 2**32;
 
   PROCEDURE Initialize
    (fbname   : String;
     fb       : OUT fb_handle_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Initialize, "FBGL_initialize");
+  PRAGMA Import(C, Initialize, "FBGL_initialize_32");
 
   PROCEDURE Destroy
    (fb       : IN OUT fb_handle_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Destroy, "FBGL_destroy");
+  PRAGMA Import(C, Destroy, "FBGL_destroy_32");
 
   PROCEDURE Dimensions
    (fb       : fb_handle_t;
@@ -52,23 +45,23 @@ PACKAGE libFBGL IS
     height   : OUT Natural;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Dimensions, "FBGL_dimensions");
+  PRAGMA Import(C, Dimensions, "FBGL_dimensions_32");
 
   PROCEDURE Fill
    (fb       : fb_handle_t;
-    color    : fb_color_t;
+    color    : color_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Fill, "FBGL_fill");
+  PRAGMA Import(C, Fill, "FBGL_fill_32");
 
   PROCEDURE Dot
    (fb       : fb_handle_t;
     x        : Natural;
     y        : Natural;
-    color    : fb_color_t;
+    color    : color_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Dot, "FBGL_pixel");
+  PRAGMA Import(C, Dot, "FBGL_pixel_32");
 
   PROCEDURE Line
    (fb       : fb_handle_t;
@@ -76,10 +69,10 @@ PACKAGE libFBGL IS
     y1       : Natural;
     x2       : Natural;
     y2       : Natural;
-    color    : fb_color_t;
+    color    : color_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Line, "FBGL_line");
+  PRAGMA Import(C, Line, "FBGL_line_32");
 
   PROCEDURE Rectangle
    (fb       : fb_handle_t;
@@ -87,35 +80,35 @@ PACKAGE libFBGL IS
     y1       : Natural; -- Top left
     x2       : Natural; -- Bottom right
     y2       : Natural; -- Bottom right
-    color    : fb_color_t;
+    color    : color_t;
     filled   : Natural;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Rectangle, "FBGL_rectangle");
+  PRAGMA Import(C, Rectangle, "FBGL_rectangle_32");
 
   PROCEDURE Circle
    (fb       : fb_handle_t;
     x        : Natural; -- Center of the circle
     y        : Natural; -- Center of the circle
     r        : Natural; -- Radius of the circle
-    color    : fb_color_t;
+    color    : color_t;
     filled   : Natural;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Circle, "FBGL_circle");
+  PRAGMA Import(C, Circle, "FBGL_circle_32");
 
   PROCEDURE Texture_Load
    (filename : String;
     texture  : OUT tga_handle_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Texture_Load, "FBGL_load_texture");
+  PRAGMA Import(C, Texture_Load, "FBGL_load_texture_32");
 
   PROCEDURE Texture_Unload
    (texture  : IN OUT tga_handle_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Texture_Unload, "FBGL_unload_texture");
+  PRAGMA Import(C, Texture_Unload, "FBGL_unload_texture_32");
 
   PROCEDURE Texture
    (fb       : fb_handle_t;
@@ -124,20 +117,20 @@ PACKAGE libFBGL IS
     y        : Natural; -- Top left corner
     error    : OUT Integer);
 
-  PRAGMA Import(C, Texture, "FBGL_texture");
+  PRAGMA Import(C, Texture, "FBGL_texture_32");
 
   PROCEDURE Font_Load
    (filename : String;
     font     : OUT font_handle_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Font_Load, "FBGL_load_font");
+  PRAGMA Import(C, Font_Load, "FBGL_load_font_32");
 
   PROCEDURE Font_Unload
    (font     : IN OUT font_handle_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Font_Unload, "FBGL_unload_font");
+  PRAGMA Import(C, Font_Unload, "FBGL_unload_font_32");
 
   PROCEDURE Text
    (fb       : fb_handle_t;
@@ -145,19 +138,13 @@ PACKAGE libFBGL IS
     text     : String;
     x        : Natural;
     y        : Natural;
-    color    : fb_color_t;
+    color    : color_t;
     error    : OUT Integer);
 
-  PRAGMA Import(C, Text, "FBGL_text");
+  PRAGMA Import(C, Text, "FBGL_text_32");
 
   DefaultFont : CONSTANT font_handle_t;
 
-  PRAGMA Import(C, DefaultFont, "FBGL_default_font");
+  PRAGMA Import(C, DefaultFont, "FBGL_default_font_32");
 
-PRIVATE
-
-  TYPE fb_handle_t   IS NEW System.Address;
-  TYPE font_handle_t IS NEW System.Address;
-  TYPE tga_handle_t  IS NEW System.Address;
-
-END libFBGL;
+END libFBGL.Pixel32;

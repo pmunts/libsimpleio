@@ -20,24 +20,53 @@
 
 WITH Ada.Text_IO; USE Ada.Text_IO;
 
-WITH Adafruit_TFT_HAT_2_2_Buttons;
+WITH Adafruit_TFT_HAT_2_2_Buttons; USE Adafruit_TFT_HAT_2_2_Buttons;
+WITH FBGL;
 
-USE TYPE Adafruit_TFT_HAT_2_2_Buttons.ButtonEvents;
+PROCEDURE test_adafruit_tft_hat_2_2 IS
 
-PROCEDURE test_adafruit_tft_hat_2_2_buttons IS
-
-  event : Adafruit_TFT_HAT_2_2_Buttons.ButtonEvents;
+  screen : FBGL.Screen;
 
 BEGIN
   New_Line;
-  Put_Line("Adafruit PiTFT aka TFT HAT 2.2"" Button Test");
+  Put_Line("Adafruit PiTFT aka TFT HAT 2.2"" Test");
   New_Line;
 
-  LOOP
-    event := Adafruit_TFT_HAT_2_2_Buttons.Get;
+  screen.Initialize("/dev/fb1", 16);
 
-    IF event < Adafruit_TFT_HAT_2_2_Buttons.NothingHappened THEN
-      Put_Line(event'Image);
-    END IF;
+  Put_Line("Screen width: " & screen.Width'Image);
+  Put_Line("Screen height:" & screen.Height'Image);
+
+  screen.Clear;
+  screen.Fill(16#FF00FF00#);
+  screen.Rectangle(10, 10, screen.Width-11, screen.Height-31, 16#FFFF0000#);
+  screen.Rectangle(20, 20, screen.Width-21, screen.Height-41, 16#FF000000#);
+  screen.Rectangle(30, 30, screen.Width-31, screen.Height-51, 16#FF0000FF#, FBGL.Filled);
+  screen.Circle(screen.Width/2, screen.Height/2 - 10, 70, 16#FFFFFFFF#);
+  screen.Put(screen.Width/2 - 48, screen.Height/2 - 20, 16#FFFFFFFF#, "Hello, World!");
+  screen.Put(8, screen.Height - 18, 16#FF000000#, "RED       GREEN       BLUE       EXIT");
+
+  LOOP
+    CASE Adafruit_TFT_HAT_2_2_Buttons.Get IS
+      WHEN Button17Press =>
+        screen.Fill(16#FFFF0000#);
+        screen.Put(8, screen.Height - 18, 16#FF000000#, "RED       GREEN       BLUE       EXIT");
+
+      WHEN Button22Press =>
+        screen.Fill(16#FF00FF00#);
+        screen.Put(8, screen.Height - 18, 16#FF000000#, "RED       GREEN       BLUE       EXIT");
+
+      WHEN Button23Press =>
+        screen.Fill(16#FF0000FF#);
+        screen.Put(8, screen.Height - 18, 16#FF000000#, "RED       GREEN       BLUE       EXIT");
+
+      WHEN Button27Press =>
+        Shutdown;
+        screen.Clear;
+        EXIT;      
+
+      WHEN OTHERS =>
+        NULL;
+    END CASE;
   END LOOP;
-END test_adafruit_tft_hat_2_2_buttons;
+END test_adafruit_tft_hat_2_2;

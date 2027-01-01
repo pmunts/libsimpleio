@@ -1,5 +1,5 @@
 -- Framebuffer services using FBGL (https://github.com/lvntky/fbgl) Frame
--- Buffer Graphics Library thin binding package libFBFL.
+-- Buffer Graphics Library.
 
 -- Copyright (C)2026, Philip Munts dba Munts Technologies.
 --
@@ -35,14 +35,16 @@ PACKAGE FBGL IS
 
   PROCEDURE Initialize
    (Self     : OUT Screen;
-    fbname   : String);
+    fbname   : String;
+    depth    : Natural := 32);
 
   -- Initialize a framebuffer screen object loading default font from file
 
   PROCEDURE Initialize
    (Self     : OUT Screen;
     fbname   : String;
-    fontfile : String);
+    fontfile : String;
+    depth    : Natural := 32);
 
   -- Get physical screen width
 
@@ -60,7 +62,7 @@ PACKAGE FBGL IS
 
   PROCEDURE Fill
    (Self     : Screen;
-    color    : libFBGL.fb_color_t);
+    color    : libFBGL.color_t);
 
   -- Draw a dot (e.g. a single pixel)
 
@@ -68,7 +70,7 @@ PACKAGE FBGL IS
    (Self     : Screen;
     x        : Natural;
     y        : Natural;
-    color    : libFBGL.fb_color_t);
+    color    : libFBGL.color_t);
 
   -- Draw a line
 
@@ -78,7 +80,7 @@ PACKAGE FBGL IS
     y1       : Natural;
     x2       : Natural;
     y2       : Natural;
-    color    : libFBGL.fb_color_t);
+    color    : libFBGL.color_t);
 
   -- Draw a rectangle
 
@@ -88,7 +90,7 @@ PACKAGE FBGL IS
     y1       : Natural; -- Top left corner
     x2       : Natural; -- Bottom right corner
     y2       : Natural; -- Bottom right corner
-    color    : libFBGL.fb_color_t;
+    color    : libFBGL.color_t;
     fill     : Filling := Outline);
 
   -- Draw a circle
@@ -98,7 +100,7 @@ PACKAGE FBGL IS
     x        : Natural; -- Center of the circle
     y        : Natural; -- Center of the circle
     r        : Natural; -- Radius of the circle
-    color    : libFBGL.fb_color_t;
+    color    : libFBGL.color_t;
     fill     : Filling := Outline);
 
   -- Load a texture image file (.tga) into memory
@@ -136,7 +138,7 @@ PACKAGE FBGL IS
    (Self     : Screen;
     x        : Natural;
     y        : Natural;
-    color    : libFBGL.fb_color_t;
+    color    : libFBGL.color_t;
     text     : String);
 
   -- Write text to screen using explicit font
@@ -145,7 +147,7 @@ PACKAGE FBGL IS
    (Self     : Screen;
     x        : Natural;
     y        : Natural;
-    color    : libFBGL.fb_color_t;
+    color    : libFBGL.color_t;
     font     : libFBGL.font_handle_t;
     text     : String);
 
@@ -154,6 +156,7 @@ PRIVATE
   TYPE Screen IS TAGGED RECORD
     myfb     : libFBGL.fb_handle_t;
     myfont   : libFBGL.font_handle_t;
+    mydepth  : Natural;
     mywidth  : Natural;
     myheight : Natural;
   END RECORD;

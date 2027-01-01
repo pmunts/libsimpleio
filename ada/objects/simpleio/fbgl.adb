@@ -1,5 +1,5 @@
 -- Framebuffer services using FBGL (https://github.com/lvntky/fbgl) Frame
--- Buffer Graphics Library thin binding package libFBFL.
+-- Buffer Graphics Library.
 
 -- Copyright (C)2026, Philip Munts dba Munts Technologies.
 --
@@ -22,6 +22,8 @@
 -- POSSIBILITY OF SUCH DAMAGE.
 
 WITH errno;
+WITH libFBGL.Pixel16;
+WITH libFBGL.Pixel32;
 
 PACKAGE BODY FBGL IS
 
@@ -29,26 +31,56 @@ PACKAGE BODY FBGL IS
 
   PROCEDURE Initialize
    (Self     : OUT Screen;
-    fbname   : String) IS
+    fbname   : String;
+    depth    : Natural := 32) IS
 
     error  : Integer;
 
   BEGIN
-    libFBGL.Initialize(fbname & ASCII.NUL, Self.myfb, error);
+    CASE depth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Initialize(fbname & ASCII.NUL, Self.myfb, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Initialize(fbname & ASCII.NUL, Self.myfb, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Initialize failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Initialize failed, " &
         errno.strerror(error);
     END IF;
 
-    libFBGL.Dimensions(Self.myfb, Self.mywidth, Self.myheight, error);
+    CASE depth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Dimensions(Self.myfb, Self.mywidth, Self.myheight, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Dimensions(Self.myfb, Self.mywidth, Self.myheight, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Dimensions failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Dimensions failed, " &
         errno.strerror(error);
     END IF;
 
-    Self.myfont := libFBGL.DefaultFont;
+    CASE depth IS
+      WHEN 16 =>
+        Self.myfont := libFBGL.Pixel16.DefaultFont;
+
+      WHEN 32 =>
+        Self.myfont := libFBGL.Pixel32.DefaultFont;
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
+
+    Self.mydepth := depth;
   END Initialize;
 
   -- Initialize a framebuffer screen object loading default font from file
@@ -56,29 +88,27 @@ PACKAGE BODY FBGL IS
   PROCEDURE Initialize
    (Self     : OUT Screen;
     fbname   : String;
-    fontfile : String) IS
+    fontfile : String;
+    depth    : Natural := 32) IS
 
     error  : Integer;
 
   BEGIN
-    libFBGL.Initialize(fbname & ASCII.NUL, Self.myfb, error);
+    Self.Initialize(fbname, depth);
+
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Font_Load(fontfile & ASCII.NUL, Self.myfont, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Font_Load(fontfile & ASCII.NUL, Self.myfont, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Initialize failed, " &
-        errno.strerror(error);
-    END IF;
-
-    libFBGL.Dimensions(Self.myfb, Self.mywidth, Self.myheight, error);
-
-    IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Dimensions failed, " &
-        errno.strerror(error);
-    END IF;
-
-    libFBGL.Font_Load(fontfile & ASCII.NUL, Self.myfont, error);
-
-    IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Font_Load failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Font_Load failed, " &
         errno.strerror(error);
     END IF;
   END Initialize;
@@ -111,15 +141,24 @@ PACKAGE BODY FBGL IS
 
   PROCEDURE Fill
    (Self     : Screen;
-    color    : libFBGL.fb_color_t) IS
+    color    : libFBGL.color_t) IS
 
     error : Integer;
 
   BEGIN
-    libFBGL.Fill(Self.myfb, color, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Fill(Self.myfb, color, error);
 
+      WHEN 32 =>
+        libFBGL.Pixel32.Fill(Self.myfb, color, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
+    
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Fill failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Fill failed, " &
         errno.strerror(error);
     END IF;
   END Fill;
@@ -130,15 +169,24 @@ PACKAGE BODY FBGL IS
    (Self     : Screen;
     x        : Natural;
     y        : Natural;
-    color    : libFBGL.fb_color_t) IS
+    color    : libFBGL.color_t) IS
 
     error : Integer;
 
   BEGIN
-    libFBGL.Dot(Self.myfb, x, y, color, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Dot(Self.myfb, x, y, color, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Dot(Self.myfb, x, y, color, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Dot failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Dot failed, " &
         errno.strerror(error);
     END IF;
   END Dot;
@@ -151,15 +199,24 @@ PACKAGE BODY FBGL IS
     y1       : Natural;
     x2       : Natural;
     y2       : Natural;
-    color    : libFBGL.fb_color_t) IS
+    color    : libFBGL.color_t) IS
 
     error : Integer;
 
   BEGIN
-    libFBGL.Line(Self.myfb, x1, y1, x2, y2, color, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Line(Self.myfb, x1, y1, x2, y2, color, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Line(Self.myfb, x1, y1, x2, y2, color, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Line failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Line failed, " &
         errno.strerror(error);
     END IF;
   END Line;
@@ -172,17 +229,27 @@ PACKAGE BODY FBGL IS
     y1       : Natural; -- Top left corner
     x2       : Natural; -- Bottom right corner
     y2       : Natural; -- Bottom right corner
-    color    : libFBGL.fb_color_t;
+    color    : libFBGL.color_t;
     fill     : Filling := Outline) IS
 
     error : Integer;
 
   BEGIN
-    libFBGL.Rectangle(Self.myfb, x1, y1, x2, y2, color,
-      Filling'Pos(fill), error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Rectangle(Self.myfb, x1, y1, x2, y2, color,
+          Filling'Pos(fill), error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Rectangle(Self.myfb, x1, y1, x2, y2, color,
+          Filling'Pos(fill), error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Line failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Line failed, " &
         errno.strerror(error);
     END IF;
   END Rectangle;
@@ -194,16 +261,25 @@ PACKAGE BODY FBGL IS
     x        : Natural; -- Center of the circle
     y        : Natural; -- Center of the circle
     r        : Natural; -- Radius of the circle
-    color    : libFBGL.fb_color_t;
+    color    : libFBGL.color_t;
     fill     : Filling := Outline) IS
 
     error : Integer;
 
   BEGIN
-    libFBGL.Circle(Self.myfb, x, y, r, color, Filling'Pos(fill), error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Circle(Self.myfb, x, y, r, color, Filling'Pos(fill), error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Circle(Self.myfb, x, y, r, color, Filling'Pos(fill), error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Circle failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Circle failed, " &
         errno.strerror(error);
     END IF;
   END Circle;
@@ -218,10 +294,19 @@ PACKAGE BODY FBGL IS
     error : Integer;
 
   BEGIN
-    libFBGL.Texture_Load(filename & ASCII.NUL, texture, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Texture_Load(filename & ASCII.NUL, texture, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Texture_Load(filename & ASCII.NUL, texture, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Texture_Load failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Texture_Load failed, " &
         errno.strerror(error);
     END IF;
   END LoadTexture;
@@ -235,10 +320,19 @@ PACKAGE BODY FBGL IS
     error : Integer;
 
   BEGIN
-    libFBGL.Texture_Unload(texture, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Texture_Unload(texture, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Texture_Unload(texture, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Texture_Unload failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Texture_Unload failed, " &
         errno.strerror(error);
     END IF;
   END UnloadTexture;
@@ -254,10 +348,19 @@ PACKAGE BODY FBGL IS
     error : Integer;
 
   BEGIN
-    libFBGL.Texture(Self.myfb, texture, x, y, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Texture(Self.myfb, texture, x, y, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Texture(Self.myfb, texture, x, y, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Texture failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Texture failed, " &
         errno.strerror(error);
     END IF;
   END Texture;
@@ -274,24 +377,51 @@ PACKAGE BODY FBGL IS
     error   : Integer;
 
   BEGIN
-    libFBGL.Texture_Load(filename & ASCII.NUL, texture, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Texture_Load(filename & ASCII.NUL, texture, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Texture_Load(filename & ASCII.NUL, texture, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Texture_Load failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Texture_Load failed, " &
         errno.strerror(error);
     END IF;
 
-    libFBGL.Texture(Self.myfb, texture, x, y, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Texture(Self.myfb, texture, x, y, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Texture(Self.myfb, texture, x, y, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Texture failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Texture failed, " &
         errno.strerror(error);
     END IF;
 
-    libFBGL.Texture_Unload(texture, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Texture_Unload(texture, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Texture_Unload(texture, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Texture_Unload failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Texture_Unload failed, " &
         errno.strerror(error);
     END IF;
   END Texture;
@@ -302,18 +432,11 @@ PACKAGE BODY FBGL IS
    (Self     : Screen;
     x        : Natural;
     y        : Natural;
-    color    : libFBGL.fb_color_t;
+    color    : libFBGL.color_t;
     text     : String) IS
 
-    error : Integer;
-
   BEGIN
-    libFBGL.Text(Self.myfb, Self.myfont, text & ASCII.NUL, x, y, color, error);
-
-    IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Text failed, " &
-        errno.strerror(error);
-    END IF;
+    Self.Put(x, y, color, Self.myfont, text);
   END Put;
 
   -- Write text to screen using explicit font
@@ -322,17 +445,26 @@ PACKAGE BODY FBGL IS
    (Self     : Screen;
     x        : Natural;
     y        : Natural;
-    color    : libFBGL.fb_color_t;
+    color    : libFBGL.color_t;
     font     : libFBGL.font_handle_t;
     text     : String) IS
 
     error : Integer;
 
   BEGIN
-    libFBGL.Text(Self.myfb, font, text & ASCII.NUL, x, y, color, error);
+    CASE Self.mydepth IS
+      WHEN 16 =>
+        libFBGL.Pixel16.Text(Self.myfb, font, text & ASCII.NUL, x, y, color, error);
+
+      WHEN 32 =>
+        libFBGL.Pixel32.Text(Self.myfb, font, text & ASCII.NUL, x, y, color, error);
+
+      WHEN OTHERS =>
+        RAISE FBGL.Error WITH "Unimplemented pixel depth";
+    END CASE;
 
     IF error /= 0 THEN
-      RAISE FBGL.Error WITH "libFBGL.Text failed, " &
+      RAISE FBGL.Error WITH "libFBGLxx.Text failed, " &
         errno.strerror(error);
     END IF;
   END Put;
