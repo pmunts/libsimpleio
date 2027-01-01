@@ -77,7 +77,7 @@ BEGIN
       WHEN Button27Press =>
         Shutdown;
         screen.Clear;
-        EXIT;      
+        EXIT;
 
       WHEN OTHERS =>
         NULL;

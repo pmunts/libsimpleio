@@ -156,7 +156,7 @@ PACKAGE BODY FBGL IS
       WHEN OTHERS =>
         RAISE FBGL.Error WITH "Unimplemented pixel depth";
     END CASE;
-    
+
     IF error /= 0 THEN
       RAISE FBGL.Error WITH "libFBGLxx.Fill failed, " &
         errno.strerror(error);
