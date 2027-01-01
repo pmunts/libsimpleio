@@ -18,6 +18,20 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
+-- With a Raspberry Pi board running MuntsOS Embedded Linux, you must append
+-- the following to /etc/pinmux.conf to enable pull-up resistors on the four
+-- button inputs:
+--
+-- 17	ip pu
+-- 22	ip pu
+-- 23	ip pu
+-- 27	ip pu
+--
+-- And you must append the following to /boot/config.txt to enable configure
+-- the display as /dev/fb0:
+--
+-- dtoverlay=pitft22,rotate=270,speed=64000000,fps=30
+
 WITH Ada.Text_IO; USE Ada.Text_IO;
 
 WITH Adafruit_TFT_HAT_2_2_Buttons; USE Adafruit_TFT_HAT_2_2_Buttons;

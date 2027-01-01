@@ -18,6 +18,14 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
+-- You must append the following to /etc/pinmux.conf to enable pull-up
+-- resistors on the four button inputs:
+
+-- 17	ip pu
+-- 22	ip pu
+-- 23	ip pu
+-- 27	ip pu
+
 WITH Ada.Containers.Bounded_Synchronized_Queues;
 WITH Ada.Containers.Synchronized_Queue_Interfaces;
 

@@ -18,6 +18,15 @@
 -- ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 -- POSSIBILITY OF SUCH DAMAGE.
 
+-- With a Raspberry Pi board running MuntsOS Embedded Linux, you must append
+-- the following to /etc/pinmux.conf to enable pull-up resistors on the four
+-- button inputs:
+
+-- 17	ip pu
+-- 22	ip pu
+-- 23	ip pu
+-- 27	ip pu
+
 PACKAGE Adafruit_TFT_HAT_2_2_Buttons IS
 
   Error : EXCEPTION;
